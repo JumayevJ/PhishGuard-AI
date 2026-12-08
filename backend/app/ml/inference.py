@@ -1,0 +1,62 @@
+import hashlib
+import json
+import logging
+from functools import lru_cache
+from typing import Any
+
+import joblib
+import numpy as np
+
+from app.core.config import settings
+from app.ml.features import url_features
+
+logger = logging.getLogger(__name__)
+
+
+@lru_cache(maxsize=2)
+def load_model(kind: str):
+    # Both metadata and artifact must come from the operator-owned model directory.
+    directory = settings().model_dir.resolve()
+    metadata_path = directory / f"{kind}.json"
+    artifact_path = directory / f"{kind}.joblib"
+    if not metadata_path.exists() or not artifact_path.exists():
+        return None
+    metadata = json.loads(metadata_path.read_text())
+    if metadata.get("sha256") != hashlib.sha256(artifact_path.read_bytes()).hexdigest():
+        raise ValueError("Model checksum mismatch")
+    if metadata.get("kind") != kind or metadata.get("schema_version") != 1:
+        raise ValueError("Unsupported model metadata")
+    return joblib.load(artifact_path), metadata
+
+
+def predict(kind: str, value: str) -> dict:
+    try:
+        loaded = load_model(kind)
+        if loaded is None:
+            return {
+                "probability": None,
+                "version": None,
+                "limitation": "No trained model installed; heuristic analysis only.",
+            }
+        model, metadata = loaded
+        data: Any
+        if kind == "url":
+            features = url_features(value)
+            data = [[features[name] for name in metadata["features"]]]
+        else:
+            data = [value]
+        probability = float(model.predict_proba(data)[0][list(model.classes_).index(1)])
+        if not np.isfinite(probability) or not 0 <= probability <= 1:
+            raise ValueError("Invalid model output")
+        return {
+            "probability": probability,
+            "version": metadata["version"],
+            "limitation": "Model probability is dataset-dependent; it is not a guarantee of real-world safety.",
+        }
+    except Exception:
+        logger.warning("model_inference_unavailable", extra={"kind": kind})
+        return {
+            "probability": None,
+            "version": None,
+            "limitation": "Model unavailable or failed validation; heuristic analysis only.",
+        }

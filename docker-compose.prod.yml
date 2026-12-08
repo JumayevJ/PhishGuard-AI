@@ -1,0 +1,27 @@
+services:
+  backend:
+    environment:
+      ENVIRONMENT: production
+      COOKIE_SECURE: 'true'
+      DOCS_ENABLED: 'false'
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+  worker:
+    environment:
+      ENVIRONMENT: production
+      COOKIE_SECURE: 'true'
+      DOCS_ENABLED: 'false'
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+  scheduler:
+    environment:
+      ENVIRONMENT: production
+      COOKIE_SECURE: 'true'
+      DOCS_ENABLED: 'false'
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+  frontend:
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]

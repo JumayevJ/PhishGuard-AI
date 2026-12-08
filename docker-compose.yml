@@ -1,0 +1,82 @@
+name: phishguard
+services:
+  db:
+    image: postgres:16.11-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-phishguard}
+      POSTGRES_USER: ${POSTGRES_USER:-phishguard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python scripts/init_env.py first}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+    networks: [internal]
+  redis:
+    image: redis:7.4.7-alpine
+    command: [redis-server, --appendonly, 'yes', --maxmemory, 128mb, --maxmemory-policy, noeviction]
+    volumes: [redis_data:/data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    networks: [internal]
+  migrate:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    env_file: .env
+    environment: &backend-environment
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-phishguard}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-phishguard}
+      REDIS_URL: redis://redis:6379/0
+      MODEL_DIR: /app/ml/artifacts
+    command: [alembic, upgrade, head]
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [internal]
+  backend:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    env_file: .env
+    environment: *backend-environment
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    restart: unless-stopped
+    networks: [internal, web]
+  worker:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    env_file: .env
+    environment: *backend-environment
+    command: [celery, -A, app.workers.tasks, worker, --loglevel=warning, --concurrency=2]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck: {disable: true}
+    restart: unless-stopped
+    networks: [internal]
+  scheduler:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    env_file: .env
+    environment: *backend-environment
+    command: [celery, -A, app.workers.tasks, beat, --loglevel=warning, --schedule=/tmp/celerybeat-schedule]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck: {disable: true}
+    restart: unless-stopped
+    networks: [internal]
+  frontend:
+    build: {context: ., dockerfile: frontend/Dockerfile}
+    ports: ['127.0.0.1:8080:8080']
+    depends_on:
+      backend: {condition: service_healthy}
+    restart: unless-stopped
+    networks: [web]
+volumes:
+  postgres_data:
+  redis_data:
+networks:
+  internal: {internal: true}
+  web:

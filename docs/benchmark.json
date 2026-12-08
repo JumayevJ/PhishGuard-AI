@@ -1,0 +1,9 @@
+{
+  "requests": 24,
+  "concurrency": 4,
+  "mean_ms": 560.7207916661233,
+  "p50_ms": 37.662200003978796,
+  "p95_ms": 3146.8782000010833,
+  "errors": 0,
+  "scope": "Local HTTP scan endpoint; includes database persistence and current model inference. Not a scale claim."
+}

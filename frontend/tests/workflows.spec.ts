@@ -1,0 +1,105 @@
+import { expect, test } from "@playwright/test";
+test("private investigation lifecycle", async ({ page }) => {
+  const email = `e2e-${Date.now()}@example.com`;
+  await page.goto("/register");
+  await page.getByLabel("Display name").fill("Security Analyst");
+  await page.getByLabel("Email address").fill(email);
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill("e2e-long-password-123");
+  await page.getByRole("button", { name: "Create workspace" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Welcome back, Security Analyst." }),
+  ).toBeVisible();
+  await expect(page.getByText("Your first investigation awaits")).toBeVisible();
+  await page.getByRole("link", { name: "URL Scanner", exact: true }).click();
+  await page
+    .getByLabel("URL to investigate")
+    .fill(
+      "http://paypal.com.login-verify.example:8080/account?password=private-value",
+    );
+  await page.getByRole("button", { name: "Analyze url" }).click();
+  await expect(
+    page.getByRole("heading", { name: "URL investigation", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByText("HIGH RISK", { exact: true })
+      .or(page.getByText("LIKELY PHISHING", { exact: true })),
+  ).toBeVisible();
+  await expect(page.locator('a[href*="paypal.com"]')).toHaveCount(0);
+  await expect(page.getByText("private-value")).toHaveCount(0);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export report" }).click();
+  expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
+  await page.getByRole("link", { name: "Email Scanner", exact: true }).click();
+  await page
+    .getByLabel("Sender", { exact: true })
+    .fill("Support <help@example.com>");
+  await page
+    .getByLabel("Subject", { exact: true })
+    .fill("Urgent account verification");
+  await page
+    .getByLabel("Email content", { exact: true })
+    .fill("Urgent: enter your password immediately.");
+  await page.getByRole("button", { name: "Analyze email" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Email investigation", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Scan History", exact: true }).click();
+  await expect(
+    page.getByText("2 investigations", { exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Scan type").selectOption("email");
+  await expect(
+    page.getByText("1 investigations", { exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Scan History", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(page).toHaveURL("/login");
+  await page.goto("/app");
+  await expect(page).toHaveURL("/login");
+  await page.getByLabel("Email address").fill(email);
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill("e2e-long-password-123");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Welcome back, Security Analyst." }),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 1080 });
+  await page.screenshot({
+    path: "../docs/screenshots/dashboard.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({
+    path: "../docs/screenshots/mobile.png",
+    fullPage: true,
+  });
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Profile & Settings" }),
+  ).toBeVisible();
+  await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 390);
+  await page.getByLabel("Confirm password").fill("e2e-long-password-123");
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Delete my account" }).click();
+  await expect(page).toHaveURL("/");
+});
+test("forms reject malformed inputs and public pages work", async ({
+  page,
+}) => {
+  await page.goto("/register");
+  await page.getByLabel("Display name").fill("A");
+  await page.getByRole("button", { name: "Create workspace" }).click();
+  await expect(page).toHaveURL("/register");
+  for (const route of ["/features", "/about", "/privacy", "/terms"]) {
+    await page.goto(route);
+    await expect(page.locator("h1")).toBeVisible();
+  }
+});

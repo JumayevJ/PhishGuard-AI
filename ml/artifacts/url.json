@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "kind": "url",
+  "version": "url-20261207T194826Z-26aa309b",
+  "algorithm": "hist_gradient_boosting",
+  "excluded_features": [],
+  "sha256": "26aa309b747b0853671104ca8f718d79d2e67a7af3a6e6cc9ef6b63b03902f68",
+  "features": [
+    "length",
+    "host_length",
+    "subdomains",
+    "dots",
+    "digits",
+    "special",
+    "ip_host",
+    "unusual_port",
+    "encoding",
+    "punycode",
+    "userinfo",
+    "keywords",
+    "brand_impersonation",
+    "path_length",
+    "path_depth",
+    "query_length",
+    "query_params",
+    "hyphens",
+    "entropy",
+    "https"
+  ],
+  "metrics": {
+    "accuracy": 0.9949494949494949,
+    "precision": 0.9994441356309061,
+    "recall": 0.9884551951621771,
+    "f1": 0.9939192924267551,
+    "roc_auc": 0.996867688609893,
+    "pr_auc": 0.9975032389674142,
+    "brier_score": 0.0044839235868199484,
+    "false_positive_rate": 0.00039416633819471815,
+    "false_negative_rate": 0.01154480483782298,
+    "confusion_matrix": [
+      [
+        2536,
+        1
+      ],
+      [
+        21,
+        1798
+      ]
+    ],
+    "batch_inference_ms": 5.547100001422223,
+    "amortized_ms_per_sample": 0.0012734389351290686
+  },
+  "dataset": {
+    "name": "PhiUSIIL Phishing URL (Website)",
+    "authors": "Arvind Prasad and Shalini Chandra",
+    "year": 2024,
+    "source": "https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip",
+    "landing_page": "https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "retrieved_at": "2026-12-07T19:32:07.460160+00:00",
+    "csv_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+    "label_mapping": {
+      "original_0": "phishing (1)",
+      "original_1": "legitimate (0)"
+    }
+  },
+  "training_date": "2026-12-07T19:48:26.496370+00:00",
+  "seed": 42,
+  "rows": {
+    "source": 235795,
+    "deduplicated": 235370,
+    "used": 30000,
+    "invalid_skipped": 0
+  },
+  "split": {
+    "train": {
+      "rows": 18296,
+      "groups": 16074,
+      "phishing": 7926
+    },
+    "validation": {
+      "rows": 4454,
+      "groups": 4018,
+      "phishing": 1913
+    },
+    "calibration": {
+      "rows": 2894,
+      "groups": 2679,
+      "phishing": 1154
+    },
+    "test": {
+      "rows": 4356,
+      "groups": 4020,
+      "phishing": 1819
+    }
+  },
+  "group_overlap": 0,
+  "calibration": "sigmoid on disjoint calibration groups",
+  "uncalibrated_test_metrics": {
+    "accuracy": 0.9951790633608816,
+    "precision": 0.9994444444444445,
+    "recall": 0.9890049477735019,
+    "f1": 0.9941972920696325,
+    "roc_auc": 0.996867688609893,
+    "pr_auc": 0.9975032389674142,
+    "brier_score": 0.004479715794462127,
+    "false_positive_rate": 0.00039416633819471815,
+    "false_negative_rate": 0.010995052226498075,
+    "confusion_matrix": [
+      [
+        2536,
+        1
+      ],
+      [
+        20,
+        1799
+      ]
+    ]
+  },
+  "validation_comparison": {
+    "logistic_regression": {
+      "validation_f1": 0.9931650893796005,
+      "validation_recall": 0.9874542603240982,
+      "validation_precision": 0.9989423585404548
+    },
+    "random_forest": {
+      "validation_f1": 0.9955462405030129,
+      "validation_recall": 0.9932043910088866,
+      "validation_precision": 0.9978991596638656
+    },
+    "hist_gradient_boosting": {
+      "validation_f1": 0.9958071278825996,
+      "validation_recall": 0.9932043910088866,
+      "validation_precision": 0.9984235417761429
+    }
+  },
+  "dependencies": {
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "joblib": "1.6.0",
+    "tldextract": "5.4.0"
+  },
+  "validation_permutation_importance": {
+    "length": 0.015107560927777467,
+    "host_length": 0.0,
+    "subdomains": 0.06712259246204717,
+    "dots": 0.0014934349373036209,
+    "digits": 0.007002368531898728,
+    "special": 0.0005249333014609725,
+    "ip_host": 0.0,
+    "unusual_port": 0.0,
+    "encoding": 0.0,
+    "punycode": 0.0,
+    "userinfo": 0.0,
+    "keywords": 8.696245986224611e-05,
+    "brand_impersonation": 0.0,
+    "path_length": 0.15105436031253552,
+    "path_depth": 0.0,
+    "query_length": 0.0,
+    "query_params": 0.0,
+    "hyphens": 0.001229567610604813,
+    "entropy": 0.0006961588138472882,
+    "https": 0.29857874291018216
+  }
+}
