@@ -1,5 +1,5 @@
 import secrets
-from datetime import timedelta
+from datetime import UTC, datetime, time, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select, text
@@ -60,9 +60,10 @@ def trends(
     db: Session = Depends(get_db),
 ):
     start = now().date() - timedelta(days=days - 1)
+    start_timestamp = datetime.combine(start, time.min, tzinfo=UTC)
     rows = db.execute(
         select(func.date(Scan.created_at), func.count())
-        .where(Scan.user_id == user.id, func.date(Scan.created_at) >= str(start))
+        .where(Scan.user_id == user.id, Scan.created_at >= start_timestamp)
         .group_by(func.date(Scan.created_at))
     ).all()
     counts = {str(day): count for day, count in rows}

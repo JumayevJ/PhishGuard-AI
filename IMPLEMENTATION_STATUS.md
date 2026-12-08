@@ -16,7 +16,7 @@
 - Phase 3: UCI PhiUSIIL acquired with CC BY 4.0 provenance. Three URL algorithms evaluated on 30,000 samples with disjoint domain groups. Held-out F1 0.993919; HTTPS ablation F1 0.988962. Calibration and global permutation importance recorded. Email training pipeline exists; no suitable licensed phishing-email corpus has been evaluated.
 - Phase 4: JSON/CSV/PDF exports, scoped API keys, audited administration and retention worker implemented. Live threat providers are explicitly disabled; SMTP requires configuration.
 - Phase 5: 44 backend tests passed, 86.89% overall coverage. Authentication 92%, authorization utilities 95%, URL features 96%, scanner 91%. Ruff and MyPy passed. Frontend lint/typecheck/build and 7 unit tests passed. Two Chromium workflows passed after accessibility and account-deletion navigation fixes.
-- Phase 6: SQLite migration upgrade and schema drift checks passed. Python dependency audit and npm audit found zero known vulnerabilities at verification. Desktop/mobile screenshots inspected. Container and PostgreSQL checks are configured in CI; Docker is unavailable in the local Windows environment and remote checks are pending.
+- Phase 6: SQLite migration upgrade and schema drift checks passed. Python dependency audit and npm audit found zero known vulnerabilities at verification. Desktop/mobile screenshots and PDF export inspected. GitHub Actions frontend, secret scan, Docker builds, Compose startup and readiness passed. PostgreSQL integration exposed a timestamp comparison issue; the query is corrected and the full CI rerun is pending.
 - No remote deployment is authorized or configured.
 
 ## Measured performance

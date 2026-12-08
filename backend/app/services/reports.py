@@ -37,9 +37,11 @@ def export_report(report: dict, format: str) -> tuple[bytes, str]:
         "prediction_probability",
         "explanation",
     ]:
+        value = report.get(key)
+        displayed_value = "Not available" if value is None else str(value)
         story.append(
             Paragraph(
-                f"<b>{escape(key.replace('_', ' ').title())}:</b> {escape(str(report.get(key)))}",
+                f"<b>{escape(key.replace('_', ' ').title())}:</b> {escape(displayed_value)}",
                 styles["BodyText"],
             )
         )
@@ -53,7 +55,22 @@ def export_report(report: dict, format: str) -> tuple[bytes, str]:
         for item in items:
             story.append(Paragraph(escape(str(item)), styles["BodyText"]))
             story.append(Spacer(1, 8))
+
+    def footer(canvas, document):
+        canvas.saveState()
+        canvas.setFont("Helvetica", 8)
+        canvas.setFillColor(colors.HexColor("#5b6978"))
+        canvas.drawString(54, 23, "PhishGuard AI | Private investigation report")
+        canvas.drawRightString(document.pagesize[0] - 54, 23, f"Page {document.page}")
+        canvas.restoreState()
+
     SimpleDocTemplate(
-        output_bytes, title="PhishGuard AI Scan Report", author="PhishGuard AI"
-    ).build(story)
+        output_bytes,
+        title="PhishGuard AI Scan Report",
+        author="PhishGuard AI",
+        leftMargin=54,
+        rightMargin=54,
+        topMargin=42,
+        bottomMargin=42,
+    ).build(story, onFirstPage=footer, onLaterPages=footer)
     return output_bytes.getvalue(), "application/pdf"

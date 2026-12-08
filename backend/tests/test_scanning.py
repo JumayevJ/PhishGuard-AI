@@ -124,9 +124,9 @@ def test_dashboard_real_counts_filters_and_private_email(client, account, db):
     )
     metrics = client.get("/api/v1/analytics/overview", headers=headers).json()
     assert metrics["total_scans"] == 3 and metrics["email_scans"] == 1 and metrics["url_scans"] == 2
-    assert (
-        sum(x["scans"] for x in client.get("/api/v1/analytics/trends", headers=headers).json()) == 3
-    )
+    trend_response = client.get("/api/v1/analytics/trends", headers=headers)
+    assert trend_response.status_code == 200, trend_response.text
+    assert sum(x["scans"] for x in trend_response.json()) == 3
     assert (
         sum(
             x["value"]

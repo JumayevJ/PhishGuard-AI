@@ -15,7 +15,9 @@ Local checks completed on 8 December 2026 (Asia/Tashkent).
 | npm audit | No known vulnerabilities |
 | Publishable-file credential pattern check | Passed |
 | Desktop/mobile screenshots | Inspected; real scans of controlled example inputs |
-| PostgreSQL and container startup | Configured in GitHub Actions; not run locally because Docker is unavailable |
+| Docker builds, Compose startup and readiness | Passed in GitHub Actions |
+| PostgreSQL integration | Initial run found a date/string comparison mismatch; fixed with an indexed UTC timestamp predicate, full rerun pending |
+| PDF layout | Rendered and visually inspected; compact report and page footer verified |
 
 The browser tests use actual backend requests and database records. Unit tests include intentional test credentials; no real credentials are committed. The model serialization test uses a synthetic fixture strictly to verify serialization, not as an accuracy benchmark. Research measurements use the licensed UCI dataset.
 
