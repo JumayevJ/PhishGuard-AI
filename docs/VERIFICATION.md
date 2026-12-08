@@ -1,10 +1,10 @@
 # Verification record
 
-Local checks completed on 8 December 2026 (Asia/Tashkent).
+Local and GitHub Actions checks completed on 8 December 2026 (Asia/Tashkent). All four jobs passed in [verification run 48084373357](https://github.com/JumayevJ/PhishGuard-AI/actions/runs/48084373357), testing source commit `7e8a6428a6e9cfb125437332f6bff8365d6cb828`.
 
 | Check | Actual outcome |
 | --- | --- |
-| Backend tests | 44 passed; 86.89% total coverage |
+| Backend tests | 44 passed against SQLite (87.01% coverage) and 44 passed against PostgreSQL (86.74% coverage) |
 | Ruff lint and formatting | Passed |
 | MyPy | Passed across 20 application source files |
 | SQLite migration upgrade and Alembic drift check | Passed |
@@ -13,10 +13,10 @@ Local checks completed on 8 December 2026 (Asia/Tashkent).
 | Chromium Playwright | 2 workflows passed, including desktop/mobile, reload/refresh, exports and account deletion |
 | Python environment dependency audit | No known vulnerabilities after upgrading the local package installer |
 | npm audit | No known vulnerabilities |
-| Publishable-file credential pattern check | Passed |
+| Publishable-file credential pattern check and Gitleaks | Passed |
 | Desktop/mobile screenshots | Inspected; real scans of controlled example inputs |
 | Docker builds, Compose startup and readiness | Passed in GitHub Actions |
-| PostgreSQL integration | Initial run found a date/string comparison mismatch; fixed with an indexed UTC timestamp predicate, full rerun pending |
+| PostgreSQL integration | Passed; date/string comparison regression fixed with an indexed UTC timestamp predicate |
 | PDF layout | Rendered and visually inspected; compact report and page footer verified |
 
 The browser tests use actual backend requests and database records. Unit tests include intentional test credentials; no real credentials are committed. The model serialization test uses a synthetic fixture strictly to verify serialization, not as an accuracy benchmark. Research measurements use the licensed UCI dataset.
