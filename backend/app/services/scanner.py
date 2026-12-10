@@ -101,7 +101,9 @@ def scan_url(value: str) -> dict:
         (not f["https"], "unencrypted_http", "HTTP does not encrypt traffic.", 10),
     ]
     indicators = [indicator(code, text, weight) for flag, code, text, weight in rules if flag]
-    return assemble(indicators, predict("url", value), sanitized_input=safe_url(value), features=f)
+    return assemble(
+        indicators, predict("url", value, features=f), sanitized_input=safe_url(value), features=f
+    )
 
 
 class SafeHTML(HTMLParser):

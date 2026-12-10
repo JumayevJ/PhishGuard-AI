@@ -29,7 +29,7 @@ def load_model(kind: str):
     return joblib.load(artifact_path), metadata
 
 
-def predict(kind: str, value: str) -> dict:
+def predict(kind: str, value: str, *, features: dict[str, float] | None = None) -> dict:
     try:
         loaded = load_model(kind)
         if loaded is None:
@@ -41,7 +41,8 @@ def predict(kind: str, value: str) -> dict:
         model, metadata = loaded
         data: Any
         if kind == "url":
-            features = url_features(value)
+            if features is None:
+                features = url_features(value)
             data = [[features[name] for name in metadata["features"]]]
         else:
             data = [value]

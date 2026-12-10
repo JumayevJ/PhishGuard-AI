@@ -68,6 +68,14 @@ docker compose up --build
 
 Open **http://localhost:8080**. Register your own account. Database migrations run before the API starts. There are no default administrator credentials. PostgreSQL and Redis have no published host ports.
 
+### Kali Linux on WSL2
+
+Run `docker compose version` first. If Docker reports `unknown command: docker compose` or `unknown flag: --build`, install the CLI plugin from the Kali package repository with `sudo apt update && sudo apt install docker-compose`. Confirm that `docker compose version` now prints a version.
+
+Run `sudo docker info` separately to check the engine. If it cannot connect to the daemon and Kali uses systemd, start the service with `sudo systemctl start docker` and retry. If only the unprivileged command gets a socket permission error, use `sudo docker compose` for the commands below.
+
+From the project directory, `python3 scripts/init_env.py` preserves an existing environment file. Start the stack with `sudo docker compose up -d --build --wait`, then check `curl --fail http://localhost:8080/ready`. A ready response means the API can reach PostgreSQL and Redis. Open http://localhost:8080 in the browser.
+
 ```bash
 docker compose exec backend python -m app.cli create-admin --email you@example.com --username Administrator
 ```

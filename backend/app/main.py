@@ -2,6 +2,7 @@ import json
 import logging
 import time
 import uuid
+from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -14,6 +15,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.api import auth, platform, scans
 from app.core.config import settings
 from app.db.session import get_db
+from app.ml.inference import load_model
 
 log = logging.getLogger("phishguard")
 logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -54,7 +56,18 @@ class BodyLimit:
         return await self.app(scope, bounded_receive, send)
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Deserialize the optional trusted artifact once before accepting concurrent scans.
+    try:
+        load_model("url")
+    except Exception:
+        log.warning("url_model_preload_unavailable")
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="PhishGuard AI",
     version="0.1.0",
     docs_url="/docs" if settings().docs_enabled else None,

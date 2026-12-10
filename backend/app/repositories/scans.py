@@ -1,3 +1,5 @@
+from datetime import UTC
+
 from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -41,6 +43,10 @@ def owned_scan(db: Session, user_id: str, scan_id: str) -> Scan:
 
 
 def serialize(scan: Scan, detail: bool = True) -> dict:
+    # SQLite returns our stored UTC timestamps without a timezone.
+    created_at = scan.created_at
+    if created_at.tzinfo is None:
+        created_at = created_at.replace(tzinfo=UTC)
     summary = {
         "id": scan.id,
         "scan_type": scan.scan_type,
@@ -50,7 +56,7 @@ def serialize(scan: Scan, detail: bool = True) -> dict:
         "analysis_mode": scan.analysis_mode,
         "model_version": scan.model_version,
         "prediction_probability": scan.prediction_probability,
-        "created_at": scan.created_at.isoformat(),
+        "created_at": created_at.astimezone(UTC).isoformat(),
         "status": scan.status,
     }
     return {**scan.report, **summary} if detail else summary

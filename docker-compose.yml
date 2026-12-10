@@ -53,18 +53,26 @@ services:
     depends_on:
       migrate: {condition: service_completed_successfully}
       redis: {condition: service_healthy}
-    healthcheck: {disable: true}
+    healthcheck:
+      test: [CMD-SHELL, 'celery -A app.workers.tasks inspect ping --destination "celery@$$HOSTNAME" --timeout 5 | grep -q pong']
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
     restart: unless-stopped
     networks: [internal]
   scheduler:
     build: {context: ., dockerfile: backend/Dockerfile}
     env_file: .env
     environment: *backend-environment
-    command: [celery, -A, app.workers.tasks, beat, --loglevel=warning, --schedule=/tmp/celerybeat-schedule]
+    command: [celery, -A, app.workers.tasks, beat, --loglevel=warning, --schedule=/tmp/celerybeat-schedule, --pidfile=/tmp/celerybeat.pid]
     depends_on:
       migrate: {condition: service_completed_successfully}
       redis: {condition: service_healthy}
-    healthcheck: {disable: true}
+    healthcheck:
+      test: [CMD-SHELL, 'test -s /tmp/celerybeat.pid && kill -0 "$$(cat /tmp/celerybeat.pid)"']
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
     restart: unless-stopped
     networks: [internal]
   frontend:

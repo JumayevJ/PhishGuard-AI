@@ -1,5 +1,6 @@
 import json
 import socket
+from datetime import datetime, timedelta
 
 import pytest
 from sqlalchemy import select
@@ -87,6 +88,8 @@ def test_scan_history_ownership_exports_and_deletion(client, account):
     )
     assert response.status_code == 201, response.text
     scan = response.json()
+    stored = client.get(f"/api/v1/scans/{scan['id']}", headers=account["headers"]).json()
+    assert datetime.fromisoformat(stored["created_at"]).utcoffset() == timedelta(0)
     assert "secret" not in json.dumps(scan)
     for format, marker in [("json", b'"risk_score"'), ("csv", b"risk_score"), ("pdf", b"%PDF")]:
         response = client.get(
