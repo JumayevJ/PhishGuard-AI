@@ -35,12 +35,7 @@ test("private investigation lifecycle", async ({ page, request }) => {
   await expect(page.getByText("private-value")).toHaveCount(0);
   const urlReport = await (await urlResponse).json();
   await expect(
-    page.getByText(
-      urlReport.prediction_probability === null
-        ? "heuristic-only"
-        : "heuristic+ml",
-      { exact: true },
-    ),
+      page.getByText(urlReport.analysis_mode, { exact: true }),
   ).toBeVisible();
   const scanId = new URL(page.url()).pathname.split("/").pop();
   const password = "e2e-long-password-456";

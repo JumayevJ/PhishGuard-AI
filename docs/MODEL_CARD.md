@@ -36,4 +36,6 @@ No chronological or external-corpus evaluation, multilingual evaluation, adversa
 
 ## Deployment
 
+December 11 manual checks exposed severe sensitivity to ordinary URL formatting. For example, the model scored several well-known HTTPS homepages with a trailing slash above 99% phishing. Treat this classifier as experimental. It is excluded from the overall warning policy. Current exact matches from Phishing.Database and lexical rules drive that policy. External-corpus evaluation and retraining are required before promoting model predictions into verdicts.
+
 The repository contains experiment metadata and figures, not a preloaded binary model. Run the acquisition/training commands locally and protect `ml/artifacts/url.joblib` plus `url.json` together. Inference verifies the checksum, metadata schema and output range. Missing or invalid artifacts yield disclosed heuristic-only scans. Register the metadata through the operator CLI and restart application workers after replacement.

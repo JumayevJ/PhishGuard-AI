@@ -22,6 +22,7 @@ from app.models.entities import (
 from app.schemas.requests import AdminUpdate, KeyRequest
 from app.security.auth import admin_user, current_user, digest, verify_password
 from app.security.limits import limit
+from app.services.reputation import lookup
 
 router = APIRouter(tags=["Platform"])
 
@@ -147,7 +148,16 @@ def metrics(model_id: str, user: User = Depends(current_user), db: Session = Dep
 
 @router.get("/threat-intelligence/providers")
 def providers(user: User = Depends(current_user)):
+    status = lookup()
     return [
+        {
+            "name": "Phishing.Database",
+            "enabled": status["status"] == "current",
+            "status": status["status"],
+            "reason": f"Local exact-URL matching against {status['entries']} entries. No submitted URL is sent to the source.",
+            "last_updated": status.get("downloaded_at"),
+        }
+    ] + [
         {
             "name": name,
             "enabled": False,
@@ -161,7 +171,11 @@ def providers(user: User = Depends(current_user)):
 
 @router.get("/threat-intelligence/status")
 def intelligence_status(user: User = Depends(current_user)):
-    return {"mode": "offline", "external_requests": False, "providers_enabled": 0}
+    return {
+        "mode": "local-feed",
+        "external_requests": False,
+        "providers_enabled": int(lookup()["status"] == "current"),
+    }
 
 
 @router.get("/api-keys")

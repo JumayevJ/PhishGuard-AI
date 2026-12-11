@@ -6,6 +6,7 @@ from html.parser import HTMLParser
 
 from app.ml.features import parse_url, safe_url, url_features
 from app.ml.inference import predict
+from app.services.reputation import lookup
 
 
 def indicator(code: str, description: str, weight: int) -> dict:
@@ -32,15 +33,29 @@ def classification(score: int) -> str:
 
 def assemble(indicators: list[dict], model: dict, **extra) -> dict:
     heuristic = min(100, sum(item["weight"] for item in indicators))
+    verdict = classification(heuristic)
+    if any(item["source"] == "local_feed" for item in indicators):
+        verdict = "LIKELY PHISHING"
+    elif heuristic < 30:
+        verdict = "INCONCLUSIVE"
+    mode = "heuristic+ml" if model["probability"] is not None else "heuristic-only"
+    if extra.get("reputation", {}).get("status") == "current" or any(
+        item["source"] == "local_feed" for item in indicators
+    ):
+        mode = (
+            "heuristic+ml+reputation"
+            if model["probability"] is not None
+            else "heuristic+reputation"
+        )
     # The score remains a transparent heuristic score, never a claimed probability.
     return {
         "risk_score": heuristic,
-        "classification": classification(heuristic),
+        "classification": verdict,
         "prediction_probability": model["probability"],
         "model_version": model["version"],
-        "analysis_mode": "heuristic+ml" if model["probability"] is not None else "heuristic-only",
+        "analysis_mode": mode,
         "indicators": indicators,
-        "explanation": "Risk score is the capped sum of rule weights. The independent ML estimate, when available, is shown separately.",
+        "explanation": "The rule score sums lexical indicators. An exact match in a current local phishing feed raises the overall warning to LIKELY PHISHING. Weak evidence is inconclusive. The experimental ML estimate is shown separately.",
         "recommendations": [
             "Verify the sender or destination through a known, independent channel.",
             "Do not enter passwords or payment details from unsolicited links.",
@@ -48,7 +63,7 @@ def assemble(indicators: list[dict], model: dict, **extra) -> dict:
         ],
         "limitations": [
             "Low risk does not guarantee safety. HTTPS is not proof of legitimacy.",
-            "No submitted URL was visited. No DNS, webpage, attachment execution or live reputation checks were performed.",
+            "Submitted URLs were not visited. Reputation uses a locally cached exact-URL feed; new threats and URL variants can be missed.",
             model["limitation"],
         ],
         **extra,
@@ -101,8 +116,23 @@ def scan_url(value: str) -> dict:
         (not f["https"], "unencrypted_http", "HTTP does not encrypt traffic.", 10),
     ]
     indicators = [indicator(code, text, weight) for flag, code, text, weight in rules if flag]
+    reputation = lookup(value)
+    if reputation["matched"]:
+        indicators.append(
+            {
+                "type": "known_phishing_url",
+                "description": "Exact URL appears in the current Phishing.Database feed.",
+                "weight": 0,
+                "severity": "high",
+                "source": "local_feed",
+            }
+        )
     return assemble(
-        indicators, predict("url", value, features=f), sanitized_input=safe_url(value), features=f
+        indicators,
+        predict("url", value, features=f),
+        sanitized_input=safe_url(value),
+        features=f,
+        reputation=reputation,
     )
 
 
@@ -208,13 +238,25 @@ def scan_email(
     )
     urls = []
     highest = 0
+    known_phishing_link = False
     for value in candidates[:50]:
         try:
             report = scan_url(value)
             highest = max(highest, report["risk_score"])
+            known_phishing_link |= report["reputation"]["matched"]
             urls.append({"url": report["sanitized_input"], "risk_score": report["risk_score"]})
         except ValueError:
             continue
+    if known_phishing_link:
+        indicators.append(
+            {
+                "type": "known_phishing_link",
+                "description": "An embedded URL matches the current Phishing.Database feed.",
+                "weight": 0,
+                "severity": "high",
+                "source": "local_feed",
+            }
+        )
     if highest >= 30:
         indicators.append(
             indicator(

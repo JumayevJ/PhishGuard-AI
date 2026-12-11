@@ -76,11 +76,15 @@ export default function History() {
             onChange={(e) => change("risk", e.target.value)}
           >
             <option value="">All risk levels</option>
-            {["LOW RISK", "SUSPICIOUS", "HIGH RISK", "LIKELY PHISHING"].map(
-              (x) => (
-                <option key={x}>{x}</option>
-              ),
-            )}
+            {[
+              "INCONCLUSIVE",
+              "LOW RISK",
+              "SUSPICIOUS",
+              "HIGH RISK",
+              "LIKELY PHISHING",
+            ].map((x) => (
+              <option key={x}>{x}</option>
+            ))}
           </select>
           <select
             aria-label="Sort order"

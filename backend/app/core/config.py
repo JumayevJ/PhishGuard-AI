@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     retention_days: int = 90
     docs_enabled: bool = True
     model_dir: Path = Path("../ml/artifacts")
+    reputation_path: Path = Path("../ml/artifacts/reputation.json")
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_user: str = ""

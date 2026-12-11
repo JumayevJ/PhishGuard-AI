@@ -16,7 +16,7 @@ export function Button({
 export function Badge({ risk }: { risk: string }) {
   return (
     <span
-      className={`badge ${risk === "LOW RISK" ? "safe" : risk === "SUSPICIOUS" ? "warn" : "danger"}`}
+      className={`badge ${risk === "LOW RISK" ? "safe" : ["SUSPICIOUS", "INCONCLUSIVE"].includes(risk) ? "warn" : "danger"}`}
     >
       {risk}
     </span>

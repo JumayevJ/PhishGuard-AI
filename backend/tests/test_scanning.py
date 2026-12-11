@@ -45,8 +45,22 @@ def test_no_network_and_explainable_score(monkeypatch):
 
 def test_low_score_is_not_a_guarantee():
     report = scan_url("https://example.com")
-    assert report["classification"] == "LOW RISK"
+    assert report["classification"] == "INCONCLUSIVE"
     assert any("does not guarantee" in x for x in report["limitations"])
+
+
+def test_experimental_model_alone_does_not_confirm_phishing(monkeypatch):
+    def prediction(kind, value, **kwargs):
+        return {
+            "probability": 0.99 if kind == "url" else None,
+            "version": "fixture",
+            "limitation": "Test",
+        }
+
+    monkeypatch.setattr("app.services.scanner.predict", prediction)
+    report = scan_url("https://example.com")
+    assert report["risk_score"] == 0
+    assert report["classification"] == "INCONCLUSIVE"
 
 
 def test_domain_group_and_stable_features():

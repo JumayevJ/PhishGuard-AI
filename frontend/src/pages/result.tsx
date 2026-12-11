@@ -64,7 +64,7 @@ export default function Result() {
       <div className="result-grid">
         <article className="panel risk-panel">
           <div
-            className={`risk-orb ${scan.risk_score >= 60 ? "danger" : scan.risk_score >= 30 ? "warn" : "safe"}`}
+            className={`risk-orb ${["HIGH RISK", "LIKELY PHISHING"].includes(scan.classification) ? "danger" : scan.classification === "LOW RISK" ? "safe" : "warn"}`}
           >
             <strong>{scan.risk_score}</strong>
             <span>/ 100</span>
@@ -81,6 +81,14 @@ export default function Result() {
           </div>
           <code className="safe-url">{scan.sanitized_input}</code>
           <p>{scan.explanation}</p>
+          {scan.reputation && (
+            <p>
+              Phishing feed: {scan.reputation.status}.{" "}
+              {scan.reputation.matched
+                ? "Exact URL match found."
+                : "No current exact match confirmed."}
+            </p>
+          )}
           <div className="model-facts">
             <div>
               <span>ML estimate</span>

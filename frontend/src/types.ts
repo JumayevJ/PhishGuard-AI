@@ -15,6 +15,13 @@ export type Indicator = {
   source: string;
 };
 export type Scan = {
+  reputation?: {
+    status: string;
+    source: string;
+    matched: boolean;
+    entries: number;
+    downloaded_at?: number;
+  } | null;
   id: string;
   scan_type: "url" | "email";
   sanitized_input: string;

@@ -21,7 +21,11 @@ The screenshot shows two actual scans of controlled test inputs, not live threat
 - Reproducible URL and email training pipelines with disjoint domain/campaign partitions, model comparison, separate probability calibration and held-out evaluation.
 - Responsive React workspace with keyboard navigation, safe text rendering and explicit model/provider limitations.
 
-Live threat intelligence is disabled pending provider integration and terms review. SMTP-backed password recovery and email verification require configuration. No trained email model or multilingual accuracy is claimed.
+Docker includes a reputation updater that downloads the MIT-licensed [Phishing.Database active URL feed](https://github.com/Phishing-Database/Phishing.Database) every 12 hours. Scans match URL hashes locally. User-submitted URLs are never sent to the provider. [Provider license](docs/PHISHING_DATABASE_LICENSE.txt).
+
+A current exact match produces LIKELY PHISHING, including for links embedded in emails. A missing match cannot establish safety. Snapshots older than 48 hours are marked stale and excluded from verdicts. Weak lexical evidence produces INCONCLUSIVE. The numeric score continues to represent lexical rule weights, so a feed match can warn even with a zero rule score. The Threat Intelligence page shows feed availability.
+
+The experimental PhiUSIIL model showed false positives on ordinary domains during manual checks on December 11. Its historical test metrics do not establish real-world accuracy. Its estimate stays separate from the warning policy. SMTP-backed password recovery and email verification require configuration.
 
 ## Stack and structure
 

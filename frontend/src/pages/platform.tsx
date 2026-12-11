@@ -46,12 +46,11 @@ export function Intelligence() {
         ))}
       </div>
       <article className="panel">
-        <h2>Operator configuration required</h2>
+        <h2>Coverage</h2>
         <p>
-          Provider integrations are not active in this release. Enabling one
-          requires verified licensing, fixed outbound endpoints, privacy review,
-          response validation and quota management. Local scans remain
-          available.
+          Phishing.Database is downloaded periodically for local exact-URL
+          matching. A missing match cannot establish safety. Other providers
+          require separate configuration.
         </p>
       </article>
     </>

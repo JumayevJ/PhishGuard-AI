@@ -14,7 +14,7 @@
 - Workspace and empty upstream repository inspected.
 - Phases 1–2: API, SQLAlchemy schema and Alembic migration, authentication, offline scanners, private history, database analytics and responsive React workspace implemented.
 - Phase 3: UCI PhiUSIIL acquired with CC BY 4.0 provenance. Three URL algorithms evaluated on 30,000 samples with disjoint domain groups. Held-out F1 0.993919; HTTPS ablation F1 0.988962. Calibration and global permutation importance recorded. Email training pipeline exists; no suitable licensed phishing-email corpus has been evaluated.
-- Phase 4: JSON/CSV/PDF exports, scoped API keys, audited administration and retention worker implemented. Live threat providers are explicitly disabled; SMTP requires configuration.
+- Phase 4: JSON/CSV/PDF exports, scoped API keys, audited administration and retention worker implemented. Phishing.Database now supplies cached exact-URL reputation; other providers remain disabled. SMTP requires configuration.
 - Phase 5: All 44 backend tests passed against both SQLite (87.01% coverage) and PostgreSQL (86.74% coverage) in GitHub Actions. Ruff and MyPy passed. Frontend lint/typecheck/build and 7 unit tests passed. Two Chromium workflows passed after accessibility and account-deletion navigation fixes.
 - Phase 6: Migration upgrade and schema drift checks passed. Python dependency audit and npm audit found zero known vulnerabilities at verification. Desktop/mobile screenshots and PDF export inspected. All four GitHub Actions jobs passed: backend, frontend, secret scan and containers, including Docker builds, Compose startup and readiness. The PostgreSQL timestamp comparison regression is fixed and verified. See [the completed verification run](https://github.com/JumayevJ/PhishGuard-AI/actions/runs/48084373357).
 - No remote deployment is authorized or configured.
@@ -25,7 +25,7 @@ Local HTTP benchmark: 24 URL scans, concurrency 4, zero errors; p50 37.66 ms, p9
 
 ## Remaining scope and configuration
 
-- Live PhishTank/OpenPhish/VirusTotal adapters, provider caches and scheduled refreshes are not implemented; UI and API disclose disabled status. Provider terms, credentials and privacy review are required first.
+- PhishTank/OpenPhish/VirusTotal remain disabled. Phishing.Database is refreshed every 12 hours in Docker, with hashed exact-URL matching and explicit missing/stale status.
 - SMTP credentials and a verified sender are required for password recovery and verification delivery. Tests use a controlled SMTP fixture, not a real provider.
 - Email ML, temporal/cross-corpus validation, broad hyperparameter tuning, validated hybrid score fusion and multilingual claims remain future research.
 - Bulk asynchronous scans and queued exports are deferred because current inputs/exports are bounded and synchronous. Celery currently performs tracked retention cleanup.

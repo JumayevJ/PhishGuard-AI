@@ -20,13 +20,16 @@ class ScanSummary(BaseModel):
         "LOW RISK", "SUSPICIOUS", "HIGH RISK", "LIKELY PHISHING", "INCONCLUSIVE"
     ]
     prediction_probability: float | None = Field(ge=0, le=1)
-    analysis_mode: Literal["heuristic-only", "heuristic+ml"]
+    analysis_mode: Literal[
+        "heuristic-only", "heuristic+ml", "heuristic+reputation", "heuristic+ml+reputation"
+    ]
     model_version: str | None
     created_at: str
     status: str
 
 
 class ScanReport(ScanSummary):
+    reputation: dict | None = None
     indicators: list[IndicatorResponse]
     explanation: str
     recommendations: list[str]

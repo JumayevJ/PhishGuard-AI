@@ -7,6 +7,7 @@ os.environ["DATABASE_URL"] = os.environ.get(
     "TEST_DATABASE_URL", "sqlite:///" + str(Path(tempfile.gettempdir()) / "phishguard-test.db")
 )
 os.environ["MODEL_DIR"] = str(Path(tempfile.gettempdir()) / "phishguard-no-model")
+os.environ["REPUTATION_PATH"] = str(Path(tempfile.gettempdir()) / "phishguard-no-feed.json")
 os.environ["PUBLIC_ORIGIN"] = "http://testserver"
 os.environ["REDIS_URL"] = ""
 

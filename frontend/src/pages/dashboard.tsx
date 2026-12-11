@@ -234,7 +234,9 @@ export default function Dashboard() {
                           fill={
                             row.name === "LOW RISK"
                               ? "#45d6b1"
-                              : row.name === "SUSPICIOUS"
+                              : ["SUSPICIOUS", "INCONCLUSIVE"].includes(
+                                    row.name,
+                                  )
                                 ? "#e6b75b"
                                 : "#ed7480"
                           }

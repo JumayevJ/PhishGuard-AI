@@ -14,6 +14,6 @@ The browser talks to Nginx on the same origin. Nginx serves the Vite build and p
 
 ## Reliability
 
-Database pooling uses pre-ping. Rate-limit failures fail closed when Redis is configured. ML load/inference failures degrade to disclosed heuristic-only analysis. Email delivery errors return an explicit service-unavailable error. No threat provider failure can block local scanning because external integrations are disabled.
+Database pooling uses pre-ping. Rate-limit failures fail closed when Redis is configured. ML load/inference failures degrade to disclosed heuristic-only analysis. Email delivery errors return an explicit service-unavailable error. A separate reputation service downloads the fixed Phishing.Database feed and atomically replaces a shared hash snapshot. API scans only read the snapshot, and continue with disclosed missing/stale status if it is unavailable. A missing match cannot establish safety.
 
 The retention task records status, is safe to repeat after completion and uses bounded execution time. A failed transaction rolls back deletion; the job is marked failed. It does not currently support bulk analysis or provider refresh tasks. SQLite and process-local rate limits are development fallbacks, not distributed production controls.
