@@ -72,7 +72,18 @@ def assemble(indicators: list[dict], model: dict, **extra) -> dict:
 
 def scan_url(value: str) -> dict:
     f = url_features(value)
+    _, host = parse_url(value)
+    tracking_service = any(
+        host == domain or host.endswith("." + domain)
+        for domain in ("2no.co", "iplogger.org", "iplogger.com", "yip.su")
+    )
     rules = [
+        (
+            tracking_service,
+            "ip_tracking_service",
+            "Known IP-logging service. Opening this link may expose your IP address and device information. Its final destination has not been inspected.",
+            60,
+        ),
         (
             f["userinfo"],
             "url_credentials",

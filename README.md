@@ -25,6 +25,8 @@ Docker includes a reputation updater that downloads the MIT-licensed [Phishing.D
 
 A current exact match produces LIKELY PHISHING, including for links embedded in emails. A missing match cannot establish safety. Snapshots older than 48 hours are marked stale and excluded from verdicts. Weak lexical evidence produces INCONCLUSIVE. The numeric score continues to represent lexical rule weights, so a feed match can warn even with a zero rule score. The Threat Intelligence page shows feed availability.
 
+Known IP-logging domains (`2no.co`, `iplogger.org`, `iplogger.com`, `yip.su`) produce a HIGH RISK privacy warning without being opened. This identifies a tracking service; the destination behind an individual link remains unverified. Domain associations were reviewed on December 11 using [BuiltWith's IPLogger redirect profile](https://builtwith.com/redirects/iplogger.org) and [IPTrackerOnline's IP-grabber guide](https://www.iptrackeronline.com/blog/is-this-link-an-ip-grabber/).
+
 The experimental PhiUSIIL model showed false positives on ordinary domains during manual checks on December 11. Its historical test metrics do not establish real-world accuracy. Its estimate stays separate from the warning policy. SMTP-backed password recovery and email verification require configuration.
 
 ## Stack and structure

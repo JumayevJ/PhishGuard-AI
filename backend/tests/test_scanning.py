@@ -49,6 +49,25 @@ def test_low_score_is_not_a_guarantee():
     assert any("does not guarantee" in x for x in report["limitations"])
 
 
+@pytest.mark.parametrize("host", ["2no.co", "new.2no.co", "iplogger.org", "iplogger.com", "yip.su"])
+def test_tracking_services_warn_without_opening_links(monkeypatch, host):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("Attempted to open a tracking URL")
+
+    monkeypatch.setattr(socket, "create_connection", forbidden)
+    report = scan_url(f"https://{host}/test-link")
+    assert report["classification"] == "HIGH RISK"
+    assert any(item["type"] == "ip_tracking_service" for item in report["indicators"])
+    for unrelated in [
+        "https://not2no.co/test",
+        "https://example.com/2no.co",
+        "https://2no.co.example.com/",
+    ]:
+        assert not any(
+            item["type"] == "ip_tracking_service" for item in scan_url(unrelated)["indicators"]
+        )
+
+
 def test_experimental_model_alone_does_not_confirm_phishing(monkeypatch):
     def prediction(kind, value, **kwargs):
         return {
