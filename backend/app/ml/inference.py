@@ -36,7 +36,7 @@ def predict(kind: str, value: str, *, features: dict[str, float] | None = None) 
             return {
                 "probability": None,
                 "version": None,
-                "limitation": "No trained model installed; heuristic analysis only.",
+                "limitation": "No trained model installed; ML estimate unavailable.",
             }
         model, metadata = loaded
         data: Any
@@ -59,5 +59,5 @@ def predict(kind: str, value: str, *, features: dict[str, float] | None = None) 
         return {
             "probability": None,
             "version": None,
-            "limitation": "Model unavailable or failed validation; heuristic analysis only.",
+            "limitation": "Model unavailable or failed validation; ML estimate unavailable.",
         }
