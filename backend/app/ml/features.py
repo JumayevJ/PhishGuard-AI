@@ -6,6 +6,7 @@ import re
 from collections import Counter
 from urllib.parse import unquote, urlsplit
 
+import numpy as np
 import tldextract
 
 extract_domain = tldextract.TLDExtract(suffix_list_urls=(), include_psl_private_domains=True)
@@ -46,6 +47,37 @@ def parse_url(value: str):
 def domain_group(value: str) -> str:
     _, host = parse_url(value)
     return extract_domain(host).top_domain_under_public_suffix or host
+
+
+def model_hostname(value: str) -> str:
+    """Version 2 input ignores scheme, root slash, path and query formatting."""
+    _, host = parse_url(value)
+    return host.removeprefix("www.")
+
+
+def hostname_vectors(hosts):
+    """Numeric hostname structure complements character patterns in the v2 pipeline."""
+    rows = []
+    for host in hosts:
+        labels = host.split(".")
+        counts = Counter(host)
+        entropy = -sum((n / len(host)) * math.log2(n / len(host)) for n in counts.values())
+        rows.append(
+            [
+                len(host),
+                len(labels),
+                host.count("-"),
+                sum(c.isdigit() for c in host) / len(host),
+                max(map(len, labels)),
+                entropy,
+                len(extract_domain(host).subdomain.split("."))
+                if extract_domain(host).subdomain
+                else 0,
+                sum(word in host for word in KEYWORDS),
+                int("xn--" in host),
+            ]
+        )
+    return np.asarray(rows, dtype=float)
 
 
 def url_features(value: str) -> dict[str, float]:

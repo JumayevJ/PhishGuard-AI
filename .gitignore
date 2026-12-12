@@ -19,6 +19,7 @@ htmlcov/
 ml/datasets/*
 !ml/datasets/README.md
 ml/artifacts/*.joblib
+!ml/artifacts/url.joblib
 playwright-report/
 test-results/
 *.log

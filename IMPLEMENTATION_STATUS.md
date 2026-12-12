@@ -9,6 +9,12 @@
 5. Security and quality: adversarial tests, dependency checks, frontend workflows.
 6. Delivery: containers, CI, deployment and research documentation, measured results.
 
+## December 12 URL model update
+
+The old URL classifier is retired after ordinary-site false positives. Hostname v2 is trained on PhiUSIIL plus a recorded current Phishing.Database snapshot, with separate domain groups for training, validation, calibration and testing. At threshold 0.98 it warned on 10/20,196 legitimate test hosts and detected 4,338/5,679 current-feed test hosts. Eighty excluded common domains produced no warnings. This is not a future temporal test; low model scores remain inconclusive. Full results and limitations: [model card](docs/MODEL_CARD.md).
+
+## Earlier verification (historical, not new measurements)
+
 ## Progress
 
 - Workspace and empty upstream repository inspected.
@@ -31,5 +37,5 @@ Local HTTP benchmark: 24 URL scans, concurrency 4, zero errors; p50 37.66 ms, p9
 - Bulk asynchronous scans and queued exports are deferred because current inputs/exports are bounded and synchronous. Celery currently performs tracked retention cleanup.
 - Production HTTPS, backup automation, external monitoring and independent penetration testing require deployment infrastructure and operator work.
 - `ANALYST` is a recognized role with the same private-scan permissions as `USER`; it does not grant cross-user access.
-- Trusted model binaries are local-only and excluded from Git. A fresh checkout runs honestly in heuristic-only mode until the operator trains/installs an artifact.
+- The reviewed URL v2 model and checksum metadata are bundled. Fresh checkouts use it; missing or invalid models fall back explicitly. Other binaries and raw datasets remain local-only.
 - One upstream TestClient deprecation warning is present for HTTPX compatibility; all tests pass.

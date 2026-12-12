@@ -153,3 +153,40 @@ test("forms reject malformed inputs and public pages work", async ({
     await expect(page.locator("h1")).toBeVisible();
   }
 });
+
+test("bundled hostname model and tracking warning", async ({ page, request }) => {
+  const email = `model-${Date.now()}@example.com`;
+  const password = "browser-model-test-password-123";
+  const account = await request.post("/api/v1/auth/register", {
+    data: { email, username: "Model review", password },
+  });
+  expect(account.status()).toBe(201);
+  const headers = { Authorization: "Bearer " + (await account.json()).access_token };
+  try {
+    await page.goto("/login");
+    await page.getByLabel("Email address").fill(email);
+    await page.getByLabel("Password", { exact: true }).fill(password);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Welcome back, Model review." })).toBeVisible();
+    for (const [url, verdict] of [
+      ["https://github.com/", "INCONCLUSIVE"],
+      ["https://amazon.com/", "INCONCLUSIVE"],
+      ["https://google.com/", "INCONCLUSIVE"],
+      ["https://paypal-login-security-check.example/", "HIGH RISK"],
+      ["https://2no.co/2i5zr6", "HIGH RISK"],
+    ]) {
+      await page.getByRole("link", { name: "URL Scanner", exact: true }).click();
+      await page.getByLabel("URL to investigate").fill(url);
+      await page.getByRole("button", { name: "Analyze url" }).click();
+      await expect(page.getByRole("heading", { name: "URL investigation", exact: true })).toBeVisible();
+      await expect(page.getByText(verdict, { exact: true })).toBeVisible();
+      await expect(page.getByText("Warning threshold: 98.0%")).toBeVisible();
+      await expect(page.getByText(/^url-v2-/)).toBeVisible();
+      await expect(page.locator(`a[href="${url}"]`)).toHaveCount(0);
+    }
+    await page.reload();
+    await expect(page.getByText("HIGH RISK", { exact: true })).toBeVisible();
+  } finally {
+    expect((await request.delete("/api/v1/auth/me", { headers, data: { password } })).status()).toBe(200);
+  }
+});

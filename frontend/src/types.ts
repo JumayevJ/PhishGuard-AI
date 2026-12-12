@@ -15,6 +15,7 @@ export type Indicator = {
   source: string;
 };
 export type Scan = {
+  model_threshold?: number | null;
   reputation?: {
     status: string;
     source: string;

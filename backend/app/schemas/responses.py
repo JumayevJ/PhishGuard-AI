@@ -29,6 +29,7 @@ class ScanSummary(BaseModel):
 
 
 class ScanReport(ScanSummary):
+    model_threshold: float | None = Field(default=None, ge=0.5, le=1)
     reputation: dict | None = None
     indicators: list[IndicatorResponse]
     explanation: str

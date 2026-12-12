@@ -1,167 +1,302 @@
 {
   "schema_version": 1,
   "kind": "url",
-  "version": "url-20261207T194826Z-26aa309b",
-  "algorithm": "hist_gradient_boosting",
-  "excluded_features": [],
-  "sha256": "26aa309b747b0853671104ca8f718d79d2e67a7af3a6e6cc9ef6b63b03902f68",
-  "features": [
-    "length",
-    "host_length",
-    "subdomains",
-    "dots",
-    "digits",
-    "special",
-    "ip_host",
-    "unusual_port",
-    "encoding",
-    "punycode",
-    "userinfo",
-    "keywords",
-    "brand_impersonation",
-    "path_length",
-    "path_depth",
-    "query_length",
-    "query_params",
-    "hyphens",
-    "entropy",
-    "https"
-  ],
+  "input": "normalized_hostname_v2",
+  "version": "url-v2-dd546948aabd",
+  "algorithm": "hostname_char_tfidf_calibrated_logistic",
+  "sha256": "dd546948aabd31d3b1289017904c8723787c1804dbb0a4fbb0b5c5ffbe4887c2",
+  "features": [],
+  "warning_threshold": 0.98,
+  "verdict_enabled": true,
   "metrics": {
-    "accuracy": 0.9949494949494949,
-    "precision": 0.9994441356309061,
-    "recall": 0.9884551951621771,
-    "f1": 0.9939192924267551,
-    "roc_auc": 0.996867688609893,
-    "pr_auc": 0.9975032389674142,
-    "brier_score": 0.0044839235868199484,
-    "false_positive_rate": 0.00039416633819471815,
-    "false_negative_rate": 0.01154480483782298,
+    "rows": 38157,
     "confusion_matrix": [
       [
-        2536,
-        1
+        20186,
+        10
       ],
       [
-        21,
-        1798
+        7424,
+        10537
       ]
     ],
-    "batch_inference_ms": 5.547100001422223,
-    "amortized_ms_per_sample": 0.0012734389351290686
+    "false_positive_rate": 0.0004951475539710833,
+    "recall": 0.5866599855241913,
+    "precision": 0.99905186308903,
+    "roc_auc": 0.9386100122810708
   },
   "dataset": {
-    "name": "PhiUSIIL Phishing URL (Website)",
-    "authors": "Arvind Prasad and Shalini Chandra",
-    "year": 2024,
-    "source": "https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip",
-    "landing_page": "https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset",
-    "license": "CC BY 4.0",
-    "license_url": "https://creativecommons.org/licenses/by/4.0/",
-    "retrieved_at": "2026-12-07T19:32:07.460160+00:00",
-    "csv_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
-    "label_mapping": {
-      "original_0": "phishing (1)",
-      "original_1": "legitimate (0)"
-    }
-  },
-  "training_date": "2026-12-07T19:48:26.496370+00:00",
-  "seed": 42,
-  "rows": {
-    "source": 235795,
-    "deduplicated": 235370,
-    "used": 30000,
-    "invalid_skipped": 0
-  },
-  "split": {
-    "train": {
-      "rows": 18296,
-      "groups": 16074,
-      "phishing": 7926
-    },
-    "validation": {
-      "rows": 4454,
-      "groups": 4018,
-      "phishing": 1913
-    },
-    "calibration": {
-      "rows": 2894,
-      "groups": 2679,
-      "phishing": 1154
-    },
-    "test": {
-      "rows": 4356,
-      "groups": 4020,
-      "phishing": 1819
-    }
-  },
-  "group_overlap": 0,
-  "calibration": "sigmoid on disjoint calibration groups",
-  "uncalibrated_test_metrics": {
-    "accuracy": 0.9951790633608816,
-    "precision": 0.9994444444444445,
-    "recall": 0.9890049477735019,
-    "f1": 0.9941972920696325,
-    "roc_auc": 0.996867688609893,
-    "pr_auc": 0.9975032389674142,
-    "brier_score": 0.004479715794462127,
-    "false_positive_rate": 0.00039416633819471815,
-    "false_negative_rate": 0.010995052226498075,
-    "confusion_matrix": [
-      [
-        2536,
-        1
-      ],
-      [
-        20,
-        1799
-      ]
+    "sources": [
+      {
+        "name": "PhiUSIIL Phishing URL (Website)",
+        "authors": "Arvind Prasad and Shalini Chandra",
+        "year": 2024,
+        "source": "https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip",
+        "landing_page": "https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "retrieved_at": "2026-12-07T19:32:07.460160+00:00",
+        "csv_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+        "label_mapping": {
+          "original_0": "phishing (1)",
+          "original_1": "legitimate (0)"
+        }
+      },
+      {
+        "source": "https://phish.co.za/latest/phishing-links-ACTIVE.txt",
+        "license": "MIT",
+        "retrieved_at": "2026-12-12T11:31:57.479479+00:00",
+        "sha256": "58ebd132e2f9acc4e60771815167a7afa6e39ce238499e0287ec712f19e8d184"
+      }
     ]
   },
-  "validation_comparison": {
-    "logistic_regression": {
-      "validation_f1": 0.9931650893796005,
-      "validation_recall": 0.9874542603240982,
-      "validation_precision": 0.9989423585404548
+  "training_date": "2026-12-12T11:39:53.903256+00:00",
+  "evaluation": {
+    "input": "normalized_hostname_v2",
+    "selected_C": "1.0",
+    "warning_threshold": 0.98,
+    "validation_comparison": {
+      "1.0": {
+        "threshold": 0.98,
+        "rows": 41231,
+        "confusion_matrix": [
+          [
+            20311,
+            17
+          ],
+          [
+            7512,
+            13391
+          ]
+        ],
+        "false_positive_rate": 0.0008362849271940181,
+        "recall": 0.6406257475003588,
+        "precision": 0.9987321002386634,
+        "roc_auc": 0.9482867825999303
+      },
+      "4.0": {
+        "threshold": 0.98,
+        "rows": 41231,
+        "confusion_matrix": [
+          [
+            20322,
+            6
+          ],
+          [
+            7961,
+            12942
+          ]
+        ],
+        "false_positive_rate": 0.00029515938606847696,
+        "recall": 0.6191455771898771,
+        "precision": 0.9995366079703429,
+        "roc_auc": 0.9477622438593678
+      }
     },
-    "random_forest": {
-      "validation_f1": 0.9955462405030129,
-      "validation_recall": 0.9932043910088866,
-      "validation_precision": 0.9978991596638656
+    "test": {
+      "rows": 38157,
+      "confusion_matrix": [
+        [
+          20186,
+          10
+        ],
+        [
+          7424,
+          10537
+        ]
+      ],
+      "false_positive_rate": 0.0004951475539710833,
+      "recall": 0.5866599855241913,
+      "precision": 0.99905186308903,
+      "roc_auc": 0.9386100122810708
     },
-    "hist_gradient_boosting": {
-      "validation_f1": 0.9958071278825996,
-      "validation_recall": 0.9932043910088866,
-      "validation_precision": 0.9984235417761429
+    "test_sources": {
+      "phiusiil": {
+        "rows": 32478,
+        "confusion_matrix": [
+          [
+            20186,
+            10
+          ],
+          [
+            6083,
+            6199
+          ]
+        ],
+        "false_positive_rate": 0.0004951475539710833,
+        "recall": 0.5047223579221625,
+        "precision": 0.9983894346915767,
+        "roc_auc": 0.916817964440262
+      },
+      "recent_feed": {
+        "rows": 5679,
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            1341,
+            4338
+          ]
+        ],
+        "false_positive_rate": null,
+        "recall": 0.7638668779714739,
+        "precision": null,
+        "roc_auc": null
+      }
+    },
+    "split": {
+      "train": {
+        "rows": 152537,
+        "groups": 136083,
+        "phishing": 72049
+      },
+      "validation": {
+        "rows": 41231,
+        "groups": 34020,
+        "phishing": 20903
+      },
+      "calibration": {
+        "rows": 24868,
+        "groups": 22680,
+        "phishing": 11343
+      },
+      "test": {
+        "rows": 38157,
+        "groups": 34022,
+        "phishing": 17961
+      }
+    },
+    "conflicting_groups_excluded": 117,
+    "group_overlap": 0,
+    "feed": {
+      "source": "https://phish.co.za/latest/phishing-links-ACTIVE.txt",
+      "license": "MIT",
+      "retrieved_at": "2026-12-12T11:31:57.479479+00:00",
+      "sha256": "58ebd132e2f9acc4e60771815167a7afa6e39ce238499e0287ec712f19e8d184"
+    },
+    "historical_source": {
+      "name": "PhiUSIIL Phishing URL (Website)",
+      "authors": "Arvind Prasad and Shalini Chandra",
+      "year": 2024,
+      "source": "https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip",
+      "landing_page": "https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "retrieved_at": "2026-12-07T19:32:07.460160+00:00",
+      "csv_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+      "label_mapping": {
+        "original_0": "phishing (1)",
+        "original_1": "legitimate (0)"
+      }
+    },
+    "dataset_sha256": "25ec2746891faab57e1a5a66b9c75490bcbee4f2f994bb86c6918f7e6918acf4",
+    "sanity": {
+      "domains": 40,
+      "false_warnings": 0,
+      "scores": {
+        "google.com": 0.5430699894044524,
+        "github.com": 0.7399228804362807,
+        "microsoft.com": 0.4053115653169603,
+        "apple.com": 0.23864015777761996,
+        "amazon.com": 0.9598398056212504,
+        "paypal.com": 0.3275008999991283,
+        "wikipedia.org": 0.02542991895702701,
+        "openai.com": 0.08166838587859182,
+        "example.com": 0.059341422233700425,
+        "mozilla.org": 0.03349618101555564,
+        "python.org": 0.04757122347753807,
+        "stackoverflow.com": 0.15831652474957347,
+        "bbc.com": 0.15197917586655046,
+        "nytimes.com": 0.016944664845239855,
+        "cloudflare.com": 0.5075518508109429,
+        "ubuntu.com": 0.23478271422692398,
+        "debian.org": 0.03507752606947514,
+        "kernel.org": 0.047305120626904514,
+        "w3.org": 0.04415793434236775,
+        "ietf.org": 0.016473379506839726,
+        "gnu.org": 0.026257365251051015,
+        "khanacademy.org": 0.03758729208669424,
+        "coursera.org": 0.03307708584859553,
+        "mit.edu": 0.000765824132224954,
+        "stanford.edu": 0.0027244826257583144,
+        "harvard.edu": 0.0012358428288300881,
+        "nasa.gov": 0.0013474604918813776,
+        "nih.gov": 0.0005779699329459484,
+        "gov.uk": 0.008008339266996555,
+        "un.org": 0.018295731965665325,
+        "who.int": 0.05284647464814663,
+        "worldbank.org": 0.022329507998443736,
+        "walmart.com": 0.22620832663788482,
+        "ebay.com": 0.14323339789587988,
+        "adobe.com": 0.7061609029039224,
+        "zoom.us": 0.34707136685192974,
+        "slack.com": 0.17529443687638907,
+        "dropbox.com": 0.10308986599743783,
+        "gitlab.com": 0.2090715042566128,
+        "bitbucket.org": 0.12753097260139232
+      }
+    },
+    "additional_benign_audit": {
+      "domains": 40,
+      "false_warnings": 0,
+      "scores": {
+        "netflix.com": 0.4202384424324712,
+        "spotify.com": 0.538203689299218,
+        "linkedin.com": 0.31673045657809046,
+        "instagram.com": 0.5691032302020957,
+        "facebook.com": 0.45293709201164006,
+        "reddit.com": 0.12914990956218758,
+        "twitch.tv": 0.08282096544775504,
+        "booking.com": 0.12553154702588254,
+        "airbnb.com": 0.7406276559447889,
+        "salesforce.com": 0.12442469059106312,
+        "hubspot.com": 0.5514516719674263,
+        "oracle.com": 0.08107622443129656,
+        "ibm.com": 0.09282419210166654,
+        "intel.com": 0.1733489543426868,
+        "amd.com": 0.5257429681005026,
+        "nvidia.com": 0.14239037396146728,
+        "samsung.com": 0.4125238380389451,
+        "sony.com": 0.07214132040849451,
+        "cisco.com": 0.1747222606077208,
+        "proton.me": 0.5191342192897628,
+        "fastmail.com": 0.7234471313220573,
+        "duckduckgo.com": 0.47775016017595057,
+        "bing.com": 0.3168748935997312,
+        "notion.so": 0.13695835680354607,
+        "canva.com": 0.08161641775641365,
+        "figma.com": 0.16551895725424198,
+        "atlassian.com": 0.057628693394837054,
+        "trello.com": 0.17204503864748977,
+        "stripe.com": 0.05091299211058173,
+        "shopify.com": 0.5001960517735132,
+        "wise.com": 0.10333032766604798,
+        "revolut.com": 0.13763071796583565,
+        "chase.com": 0.1450594678784784,
+        "bankofamerica.com": 0.16163758068219233,
+        "capitalone.com": 0.20400710818154164,
+        "nyu.edu": 0.0001987647217933707,
+        "ox.ac.uk": 0.0006387410286721258,
+        "europa.eu": 0.0705088755256798,
+        "icann.org": 0.03383472108967468,
+        "archive.org": 0.00434703869001997
+      }
+    },
+    "threshold_policy": {
+      "minimum_score": 0.98,
+      "validation_negative_quantile": 0.999,
+      "purpose": "Conservative high-risk warnings with abstention below the threshold"
+    },
+    "promotable": true,
+    "dependencies": {
+      "scikit-learn": "1.9.1",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "joblib": "1.6.0",
+      "tldextract": "5.4.0",
+      "pandas": "3.1.2"
     }
-  },
-  "dependencies": {
-    "scikit-learn": "1.9.1",
-    "numpy": "2.5.5",
-    "pandas": "3.1.2",
-    "joblib": "1.6.0",
-    "tldextract": "5.4.0"
-  },
-  "validation_permutation_importance": {
-    "length": 0.015107560927777467,
-    "host_length": 0.0,
-    "subdomains": 0.06712259246204717,
-    "dots": 0.0014934349373036209,
-    "digits": 0.007002368531898728,
-    "special": 0.0005249333014609725,
-    "ip_host": 0.0,
-    "unusual_port": 0.0,
-    "encoding": 0.0,
-    "punycode": 0.0,
-    "userinfo": 0.0,
-    "keywords": 8.696245986224611e-05,
-    "brand_impersonation": 0.0,
-    "path_length": 0.15105436031253552,
-    "path_depth": 0.0,
-    "query_length": 0.0,
-    "query_params": 0.0,
-    "hyphens": 0.001229567610604813,
-    "entropy": 0.0006961588138472882,
-    "https": 0.29857874291018216
   }
 }

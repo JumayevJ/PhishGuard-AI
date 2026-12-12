@@ -27,7 +27,7 @@ A current exact match produces LIKELY PHISHING, including for links embedded in 
 
 Known IP-logging domains (`2no.co`, `iplogger.org`, `iplogger.com`, `yip.su`) produce a HIGH RISK privacy warning without being opened. This identifies a tracking service; the destination behind an individual link remains unverified. Domain associations were reviewed on December 11 using [BuiltWith's IPLogger redirect profile](https://builtwith.com/redirects/iplogger.org) and [IPTrackerOnline's IP-grabber guide](https://www.iptrackeronline.com/blog/is-this-link-an-ip-grabber/).
 
-The experimental PhiUSIIL model showed false positives on ordinary domains during manual checks on December 11. Its historical test metrics do not establish real-world accuracy. Its estimate stays separate from the warning policy. SMTP-backed password recovery and email verification require configuration.
+A retrained hostname model is bundled and raises HIGH RISK at a conservative 0.98 score threshold. Root slashes, paths and query formatting no longer change its score. Held-out tests produced 10 false warnings among 20,196 legitimate hosts and detected 76.39% of current-feed test hosts; these are dataset results, not a guarantee for new attacks. See the [model card](docs/MODEL_CARD.md). SMTP-backed password recovery and email verification require configuration.
 
 ## Stack and structure
 
@@ -138,18 +138,18 @@ Open **http://localhost:5173**. Interactive API documentation is at **http://127
 
 ```bash
 python ml/training/acquire.py
-python ml/training/train.py --sample 30000
+python ml/training/retrain_url.py
 ```
 
 The acquisition script downloads the [UCI PhiUSIIL dataset](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset), created by Arvind Prasad and Shalini Chandra (2024), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It records provenance and a checksum. The trainer uses only URL strings; it does not reuse webpage-derived features or contact destinations.
 
-Use `--sample 0` for the complete cleaned corpus. Email training requires an independently licensed phishing email dataset with `text,label,group` columns and provenance:
+The hostname trainer writes reviewable candidates to `.tools/url-v2/` and records source checksums and domain-disjoint evaluation. It does not replace the bundled model automatically. The historical `train.py` experiment is retained for research. Email training requires an independently licensed phishing email dataset with `text,label,group` columns and provenance:
 
 ```bash
 python ml/training/train.py --kind email --data /path/emails.csv --provenance /path/provenance.json
 ```
 
-See [methodology](docs/ML_METHODOLOGY.md), [research report](docs/RESEARCH_REPORT.md) and [model card](docs/MODEL_CARD.md). Actual output is saved in `ml/reports/`; no synthetic fixture is presented as an accuracy benchmark. Model binaries and raw datasets are excluded from Git. Train locally and rebuild the backend container to install your own artifact.
+See [methodology](docs/ML_METHODOLOGY.md), [research report](docs/RESEARCH_REPORT.md) and [model card](docs/MODEL_CARD.md). Actual output is saved in `ml/reports/`; no synthetic fixture is presented as an accuracy benchmark. The reviewed URL v2 binary and metadata are included in Git; raw datasets and other model binaries remain excluded. Rebuild the backend container after changing an artifact. The derived URL model is CC BY 4.0 with dataset attribution in the model card.
 
 ## Verification
 

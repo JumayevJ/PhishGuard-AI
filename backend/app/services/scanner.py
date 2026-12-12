@@ -32,30 +32,40 @@ def classification(score: int) -> str:
 
 
 def assemble(indicators: list[dict], model: dict, **extra) -> dict:
+    if model.get("warning"):
+        indicators.append(
+            {
+                "type": "ml_hostname_warning",
+                "description": "Hostname pattern score exceeds the validated model warning threshold.",
+                "weight": 0,
+                "severity": "high",
+                "source": "ml",
+            }
+        )
     heuristic = min(100, sum(item["weight"] for item in indicators))
     verdict = classification(heuristic)
     if any(item["source"] == "local_feed" for item in indicators):
         verdict = "LIKELY PHISHING"
+    elif any(item["source"] == "ml" for item in indicators) and heuristic < 60:
+        verdict = "HIGH RISK"
     elif heuristic < 30:
         verdict = "INCONCLUSIVE"
-    mode = "heuristic+ml" if model["probability"] is not None else "heuristic-only"
+    has_ml = model["probability"] is not None or any(item["source"] == "ml" for item in indicators)
+    mode = "heuristic+ml" if has_ml else "heuristic-only"
     if extra.get("reputation", {}).get("status") == "current" or any(
         item["source"] == "local_feed" for item in indicators
     ):
-        mode = (
-            "heuristic+ml+reputation"
-            if model["probability"] is not None
-            else "heuristic+reputation"
-        )
+        mode = "heuristic+ml+reputation" if has_ml else "heuristic+reputation"
     # The score remains a transparent heuristic score, never a claimed probability.
     return {
         "risk_score": heuristic,
         "classification": verdict,
         "prediction_probability": model["probability"],
         "model_version": model["version"],
+        "model_threshold": model.get("threshold"),
         "analysis_mode": mode,
         "indicators": indicators,
-        "explanation": "The rule score sums lexical indicators. An exact match in a current local phishing feed raises the overall warning to LIKELY PHISHING. Weak evidence is inconclusive. The experimental ML estimate is shown separately.",
+        "explanation": "The rule score sums lexical indicators. A current exact feed match raises the warning to LIKELY PHISHING. An approved hostname model can raise a HIGH RISK warning at its validated threshold. Weak evidence remains inconclusive.",
         "recommendations": [
             "Verify the sender or destination through a known, independent channel.",
             "Do not enter passwords or payment details from unsolicited links.",
@@ -250,14 +260,26 @@ def scan_email(
     urls = []
     highest = 0
     known_phishing_link = False
+    ml_flagged_link = False
     for value in candidates[:50]:
         try:
             report = scan_url(value)
             highest = max(highest, report["risk_score"])
             known_phishing_link |= report["reputation"]["matched"]
+            ml_flagged_link |= any(item["source"] == "ml" for item in report["indicators"])
             urls.append({"url": report["sanitized_input"], "risk_score": report["risk_score"]})
         except ValueError:
             continue
+    if ml_flagged_link:
+        indicators.append(
+            {
+                "type": "ml_embedded_link",
+                "description": "An embedded URL hostname exceeds the model warning threshold.",
+                "weight": 0,
+                "severity": "high",
+                "source": "ml",
+            }
+        )
     if known_phishing_link:
         indicators.append(
             {

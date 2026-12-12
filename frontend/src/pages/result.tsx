@@ -91,12 +91,18 @@ export default function Result() {
           )}
           <div className="model-facts">
             <div>
-              <span>ML estimate</span>
+              <span>Model score</span>
+              <small>Dataset score; not a real-world risk probability.</small>
               <strong>
                 {scan.prediction_probability === null
                   ? "Not available"
                   : `${(scan.prediction_probability * 100).toFixed(1)}%`}
               </strong>
+              {scan.model_threshold != null && (
+                <small>
+                  Warning threshold: {(scan.model_threshold * 100).toFixed(1)}%
+                </small>
+              )}
             </div>
             <div>
               <span>Model version</span>
