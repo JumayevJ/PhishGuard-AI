@@ -1,0 +1,67 @@
+{
+  "before_dec12": {
+    "first_scan_ms": 80.79159999033436,
+    "first_scan_mode": "heuristic+reputation",
+    "model_version": null,
+    "url": {
+      "requests": 24,
+      "concurrency": 4,
+      "p50_ms": 69.85139999596868,
+      "p95_ms": 2067.150100003346,
+      "errors": 0
+    },
+    "history": {
+      "requests": 24,
+      "concurrency": 4,
+      "p50_ms": 37.14709999621846,
+      "p95_ms": 117.54940000537317,
+      "errors": 0
+    },
+    "dashboard": {
+      "requests": 24,
+      "concurrency": 4,
+      "p50_ms": 29.792100001941435,
+      "p95_ms": 32.351600006222725,
+      "errors": 0
+    },
+    "scope": "Windows-to-WSL HTTP, PostgreSQL, Redis; 24 requests per endpoint, concurrency 4. Model preloaded at API startup; first scan excludes loading. No speedup established. Connection overhead is included; its cause was not isolated."
+  },
+  "after_dec12": {
+    "first_scan_ms": 172.0536000066204,
+    "first_scan_mode": "heuristic+ml+reputation",
+    "model_version": "url-v2-dd546948aabd",
+    "url": {
+      "requests": 24,
+      "concurrency": 4,
+      "p50_ms": 79.28540000284556,
+      "p95_ms": 2111.4357999904314,
+      "errors": 0
+    },
+    "history": {
+      "requests": 24,
+      "concurrency": 4,
+      "p50_ms": 61.26539999968372,
+      "p95_ms": 91.37460000056308,
+      "errors": 0
+    },
+    "dashboard": {
+      "requests": 24,
+      "concurrency": 4,
+      "p50_ms": 45.631299988599494,
+      "p95_ms": 54.25240000477061,
+      "errors": 0
+    },
+    "scope": "Windows-to-WSL HTTP, PostgreSQL, Redis; 24 requests per endpoint, concurrency 4. Model preloaded at API startup; first scan excludes loading. No speedup established. Connection overhead is included; its cause was not isolated."
+  },
+  "inference_windows_dec15": {
+    "cold_load_ms": 3651.121900002181,
+    "first_prediction_ms": 57.80349999986356,
+    "model_version": "url-v2-dd546948aabd",
+    "requests": 24,
+    "concurrency": 4,
+    "p50_ms": 4.765600002428982,
+    "p95_ms": 36.40260000247508,
+    "errors": 0,
+    "scope": "In-process loading, first prediction, then warm predictions separately; no HTTP or database."
+  }
+}

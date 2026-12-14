@@ -13,6 +13,12 @@
 
 The old URL classifier is retired after ordinary-site false positives. Hostname v2 is trained on PhiUSIIL plus a recorded current Phishing.Database snapshot, with separate domain groups for training, validation, calibration and testing. At threshold 0.98 it warned on 10/20,196 legitimate test hosts and detected 4,338/5,679 current-feed test hosts. Eighty excluded common domains produced no warnings. This is not a future temporal test; low model scores remain inconclusive. Full results and limitations: [model card](docs/MODEL_CARD.md).
 
+## December 15 completion
+
+PDF exports now include the model warning threshold. Loading and first prediction are measured separately from warm inference. Windows inference: load 3651 ms, first prediction 57.8 ms, warm p50/p95 4.77/36.40 ms (24 requests, concurrency 4, zero errors). These are in-process measurements, not HTTP latency.
+
+The December 12 matched HTTP comparison showed URL p50/p95 69.85/2067.15 ms before and 79.29/2111.44 ms after installing the model, with zero errors. No speedup is claimed. History and dashboard results are retained in [runtime measurements](docs/model-runtime.json). Connection overhead remains included and its cause was not isolated.
+
 ## Earlier verification (historical, not new measurements)
 
 ## Progress

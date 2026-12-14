@@ -35,6 +35,7 @@ def export_report(report: dict, format: str) -> tuple[bytes, str]:
         "analysis_mode",
         "model_version",
         "prediction_probability",
+        "model_threshold",
         "explanation",
     ]:
         value = report.get(key)

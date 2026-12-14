@@ -61,7 +61,7 @@ def main():
                 ),
                 "history": batch(lambda _: measure("GET", "/scans")),
                 "dashboard": batch(lambda _: measure("GET", "/analytics/overview")),
-                "scope": "Local HTTP, PostgreSQL and Redis, 25 scans per disposable account. First scan separated from warm requests. Cold process/model loading requires a backend restart before running. A small sample, not a capacity claim.",
+                "scope": "Local HTTP, PostgreSQL and Redis, 25 scans per disposable account. First scan separated from warm requests. The API preloads its model during startup, so first-scan latency excludes model loading. A small sample, not a capacity claim.",
             }
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(json.dumps(report, indent=2) + "\n")
