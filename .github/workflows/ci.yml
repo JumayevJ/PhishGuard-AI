@@ -80,8 +80,13 @@ jobs:
       - run: python scripts/init_env.py
       - run: docker compose config --quiet
       - run: docker compose build
-      - run: docker compose up -d --wait --wait-timeout 180
+      # The optional public feed can be unavailable on hosted runners. Keep
+      # core readiness independent; missing/stale feed behavior has backend tests.
+      - run: docker compose up -d reputation
+      - run: docker compose up -d --wait --wait-timeout 180 frontend worker scheduler
       - run: curl --fail http://127.0.0.1:8080/ready
+      - run: docker compose ps --all && docker compose logs --tail=30 reputation
+        if: always()
       - run: docker compose down
         if: always()
   secrets:
