@@ -1,69 +1,33 @@
 # PhishGuard AI
 
-**Understand the evidence before you trust the message.**
+**A defensive investigation workspace for suspicious URLs and emails.**
 
-PhishGuard AI is a defensive URL and email investigation platform. It combines offline lexical inspection, explainable security rules and optional locally trained classifiers with a private investigation history. It never opens submitted URLs or executes email attachments.
+PhishGuard AI helps users inspect suspicious messages without visiting the submitted links. It combines lexical rules, a locally bundled hostname classifier, and a cached phishing reputation feed to surface evidence, not to declare that a message is safe.
 
-> A low-risk result does not guarantee safety. Heuristic scores are rule weights, not calibrated probabilities. Model estimates, when available, are reported separately.
+The application includes a React workspace, a FastAPI backend, private investigation history, and an experimental machine-learning pipeline with documented evaluation.
 
-![PhishGuard AI desktop workspace](docs/screenshots/dashboard.png)
+![PhishGuard AI dashboard showing risk distribution, recent investigations, and detected indicators for two controlled test scans](docs/screenshots/dashboard.png)
 
-The screenshot shows two actual scans of controlled test inputs, not live threat incidents. [Mobile workspace](docs/screenshots/mobile.png).
+*Existing repository screenshot using controlled test inputs, not production traffic.* [Mobile view](docs/screenshots/mobile.png).
 
-## What works
+[Quick start](#quick-start) · [Architecture](#architecture) · [Model methodology](docs/ML_METHODOLOGY.md) · [API reference](docs/API.md)
 
-- Account registration, Argon2id password hashing, short-lived access tokens, rotating refresh cookies, replay detection and immediate session revocation.
-- URL analysis: hostname structure, IP addresses, encoding, internationalized domains, deceptive brand references, unusual ports and account-related language.
-- Email analysis: pasted text/HTML or bounded `.eml` upload, sender/Reply-To mismatches, urgency, credential and financial requests, link-label mismatches and attachment metadata.
-- Private, searchable scan history with pagination, date/type/risk filters and JSON, CSV and PDF exports.
-- Database-backed activity charts, risk distribution and frequent security indicators; honest empty states.
-- Scoped, hashed API keys, audited administrator role/status changes, operational health and scheduled retention cleanup.
-- Reproducible URL and email training pipelines with disjoint domain/campaign partitions, model comparison, separate probability calibration and held-out evaluation.
-- Responsive React workspace with keyboard navigation, safe text rendering and explicit model/provider limitations.
+## Implemented capabilities
 
-Docker includes a reputation updater that downloads the MIT-licensed [Phishing.Database active URL feed](https://github.com/Phishing-Database/Phishing.Database) every 12 hours. Scans match URL hashes locally. User-submitted URLs are never sent to the provider. [Provider license](docs/PHISHING_DATABASE_LICENSE.txt).
+| Capability | What the application does |
+| --- | --- |
+| URL analysis | Examines URL structure and lexical indicators, uses the bundled hostname model when available, and checks exact URL hashes against a fresh local reputation snapshot. |
+| Email analysis | Analyzes pasted text or bounded `.eml` files for sender mismatches, urgency, link-label discrepancies, and other indicators. Attachment contents are not executed. |
+| Investigation workspace | Stores derived reports in private, filtered and paginated history; displays scan analytics and offers JSON, CSV, and PDF exports. |
+| Authentication | Registration, Argon2id password hashing, access tokens, rotating refresh sessions, and scoped API keys. |
+| Administration | Role and status changes with audit records, operational health views, and scheduled retention cleanup. |
+| ML workflow | Dataset acquisition, domain-grouped training and evaluation, probability calibration, model metadata, checksum validation, and explicit fallback when inference is unavailable. |
 
-A current exact match produces LIKELY PHISHING, including for links embedded in emails. A missing match cannot establish safety. Snapshots older than 48 hours are marked stale and excluded from verdicts. Weak lexical evidence produces INCONCLUSIVE. The numeric score continues to represent lexical rule weights, so a feed match can warn even with a zero rule score. The Threat Intelligence page shows feed availability.
+**Safety boundary:** submitted URLs are not opened or crawled. The feed updater downloads a fixed external feed; submitted URLs are compared locally and are not sent to the provider. A low score does not guarantee safety. Lexical scores are rule weights, not probabilities; the hostname model cannot inspect webpage content. Email ML inference remains unavailable without a validated email artifact.
 
-Known IP-logging domains (`2no.co`, `iplogger.org`, `iplogger.com`, `yip.su`) produce a HIGH RISK privacy warning without being opened. This identifies a tracking service; the destination behind an individual link remains unverified. Domain associations were reviewed on December 11 using [BuiltWith's IPLogger redirect profile](https://builtwith.com/redirects/iplogger.org) and [IPTrackerOnline's IP-grabber guide](https://www.iptrackeronline.com/blog/is-this-link-an-ip-grabber/).
+## Quick start
 
-A retrained hostname model is bundled and raises HIGH RISK at a conservative 0.98 score threshold. Root slashes, paths and query formatting no longer change its score. Held-out tests produced 10 false warnings among 20,196 legitimate hosts and detected 76.39% of current-feed test hosts; these are dataset results, not a guarantee for new attacks. See the [model card](docs/MODEL_CARD.md). SMTP-backed password recovery and email verification require configuration.
-
-## Stack and structure
-
-Python 3.12, FastAPI, SQLAlchemy, Alembic, PostgreSQL, Redis, Celery, scikit-learn, React, TypeScript, Vite, Tailwind CSS, composable Radix UI primitives, TanStack Query, React Hook Form, Zod, Recharts, Docker and Nginx. Exact dependency versions are in the manifests and npm lockfile.
-
-```text
-backend/app/       API, schemas, repositories, services, security, models, workers
-backend/alembic/   Versioned database migrations
-backend/tests/     Integration, authorization, scanner and lifecycle tests
-frontend/src/      Public pages and authenticated security workspace
-frontend/tests/    Playwright browser workflows
-ml/training/      Dataset acquisition, grouped experiments and calibration
-ml/artifacts/     Operator-owned model artifacts and metadata
-ml/reports/       Actual experiment metrics and figures
-infrastructure/   Nginx and container configuration
-scripts/          Environment initialization, local startup and verification
-docs/             Architecture, threat model, research and deployment guides
-```
-
-```mermaid
-flowchart LR
-    Browser[React workspace] --> Proxy[Nginx]
-    Proxy --> API[FastAPI modular monolith]
-    API --> Auth[Authentication and authorization]
-    API --> Scanner[Offline feature extraction and rules]
-    Scanner --> ML[Trusted local model inference]
-    API --> DB[(PostgreSQL)]
-    API --> Redis[(Redis rate limits)]
-    Scheduler[Celery beat] --> Redis
-    Redis --> Worker[Retention worker]
-    Worker --> DB
-```
-
-## Start with Docker
-
-Prerequisites: Docker Engine with Compose, Git and Python for generating local secrets.
+The preferred development setup uses Docker Compose. Install Git, Python, and Docker with the Compose plugin.
 
 ```bash
 git clone https://github.com/JumayevJ/PhishGuard-AI.git
@@ -72,95 +36,142 @@ python scripts/init_env.py
 docker compose up --build
 ```
 
-Open **http://localhost:8080**. Register your own account. Database migrations run before the API starts. There are no default administrator credentials. PostgreSQL and Redis have no published host ports.
+Open [http://localhost:8080](http://localhost:8080) and register your own account. The initialization script creates a local `.env` with unique generated secrets and leaves an existing file unchanged. Database migrations are applied by the Compose migration service. The frontend is bound to loopback by default; PostgreSQL and Redis are not published to the host.
 
-### Kali Linux on WSL2
-
-Run `docker compose version` first. If Docker reports `unknown command: docker compose` or `unknown flag: --build`, install the CLI plugin from the Kali package repository with `sudo apt update && sudo apt install docker-compose`. Confirm that `docker compose version` now prints a version.
-
-Run `sudo docker info` separately to check the engine. If it cannot connect to the daemon and Kali uses systemd, start the service with `sudo systemctl start docker` and retry. If only the unprivileged command gets a socket permission error, use `sudo docker compose` for the commands below.
-
-From the project directory, `python3 scripts/init_env.py` preserves an existing environment file. Start the stack with `sudo docker compose up -d --build --wait`, then check `curl --fail http://localhost:8080/ready`. A ready response means the API can reach PostgreSQL and Redis. Open http://localhost:8080 in the browser.
+For readiness and container troubleshooting:
 
 ```bash
-docker compose exec backend python -m app.cli create-admin --email you@example.com --username Administrator
+docker compose ps
+docker compose logs backend
 ```
 
-The command prompts for a password without echoing it. To promote a validated local model:
+The application exposes `GET /health` and `GET /ready`; the latter checks the database and configured Redis dependency. See the [deployment runbook](docs/DEPLOYMENT.md) for production configuration and troubleshooting.
 
-```bash
-docker compose exec backend python -m app.cli register-model url
-```
+### Try a controlled investigation
 
-## Local development without Docker
+1. Register or sign in locally.
+2. Open the URL Scanner and submit `https://example.com` (a reserved example domain).
+3. Review the classification, rule indicators, model estimate or unavailability message, and reputation-feed status. Do not treat any classification as proof that a URL is safe.
+4. Analyze a harmless test email, then open Scan History and export one report.
 
-SQLite and in-process rate limits are supported for development only. Production configuration requires PostgreSQL, Redis and HTTPS.
+The API equivalent is an authenticated `POST /api/v1/scan/url` with JSON `{"url":"https://example.com"}`. See the [API reference](docs/API.md) for authentication, other endpoints and response formats.
+
+### Local development without Docker
+
+Use Python 3.12 or later and a Node.js version compatible with the frontend dependencies. Local SQLite and in-process rate limits are development options, not production infrastructure.
 
 ```bash
 python -m venv .venv
-# Linux/macOS:
 source .venv/bin/activate
-# Windows PowerShell instead: .venv\Scripts\Activate.ps1
-pip install -r backend/requirements.txt -r backend/requirements-dev.txt
+python -m pip install -r backend/requirements.txt -r backend/requirements-dev.txt
 python scripts/init_env.py
 ```
 
-Set `PUBLIC_ORIGIN=http://localhost:5173` in `.env`. Load `.env` for the migration command or set `SECRET_KEY` in your environment; use the same generated secret for the API.
+On Windows PowerShell, activate with `.\.venv\Scripts\Activate.ps1` instead of `source`. Set `PUBLIC_ORIGIN=http://localhost:5173` in the generated `.env` before running both scripts below:
 
 ```bash
 python scripts/migrate.py
 python scripts/run_api.py
-# In another terminal:
+```
+
+In a second terminal, from the repository root:
+
+```bash
 cd frontend
 npm ci --ignore-scripts
 npm run dev
 ```
 
-Open **http://localhost:5173**. Interactive API documentation is at **http://127.0.0.1:8000/docs** in development.
+Open [http://localhost:5173](http://localhost:5173). Development OpenAPI documentation is available at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["React workspace"] --> PROXY["Nginx (Docker)"]
+    PROXY --> API["FastAPI"]
+    API --> AUTH["Authentication and authorization"]
+    API --> SCAN["Offline scanner"]
+    SCAN --> MODEL["Local hostname model"]
+    SCAN --> FEED["Local reputation snapshot"]
+    API --> DB[("PostgreSQL / dev SQLite")]
+    API --> REDIS[("Redis")]
+    BEAT["Celery beat"] --> REDIS
+    REDIS --> WORKER["Retention worker"]
+    WORKER --> DB
+```
+
+**Backend:** Python, FastAPI, SQLAlchemy, Alembic, PostgreSQL, Redis and Celery.  
+**ML:** scikit-learn, pandas, NumPy, joblib.  
+**Frontend:** React, TypeScript, Vite, TanStack Query, Tailwind CSS, Recharts.  
+**Delivery:** Docker Compose, Nginx and GitHub Actions.
+
+| Directory | Responsibility |
+| --- | --- |
+| [`backend/app/`](backend/app/) | API, domain entities, scanners, security, persistence, and workers |
+| [`backend/alembic/`](backend/alembic/) | Versioned relational schema migrations |
+| [`backend/tests/`](backend/tests/) | API, authentication, scanner, model and lifecycle tests |
+| [`frontend/`](frontend/) | Public pages, authenticated workspace and browser tests |
+| [`ml/training/`](ml/training/) | Dataset acquisition, training and grouped evaluation |
+| [`ml/artifacts/`](ml/artifacts/) | Bundled trusted model and metadata |
+| [`ml/reports/`](ml/reports/) | Experiment reports |
+| [`scripts/`](scripts/) | Initialization, migration, run and verification helpers |
 
 ## Configuration
 
-| Variable | Purpose |
-| --- | --- |
-| `SECRET_KEY` | Unique random signing key, at least 32 characters; generated by initialization script |
-| `DATABASE_URL` | PostgreSQL connection; Compose supplies it; local default is SQLite |
-| `POSTGRES_PASSWORD` | Generated database credential; never commit `.env` |
-| `REDIS_URL` | Shared rate limits and Celery broker; required in production |
-| `PUBLIC_ORIGIN` | Exact browser origin used for CORS and cookie CSRF checks |
-| `COOKIE_SECURE` | Enable for HTTPS; mandatory in production |
-| `ENVIRONMENT` | `development` or `production` security checks |
-| `DOCS_ENABLED` | Interactive API documentation; production override disables it |
-| `MODEL_DIR` | Trusted local artifact directory; no public upload endpoint |
-| `RETENTION_DAYS` | Scan retention, default 90; requires worker and scheduler |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Optional STARTTLS mail delivery |
+Use [`.env.example`](.env.example) as the reference. Do not commit a generated `.env`. The examples below are local-only, not production secrets.
 
-## Training and evaluation
+| Variable | Safe example or action |
+| --- | --- |
+| `ENVIRONMENT` | `development` |
+| `SECRET_KEY` | Generate with `python scripts/init_env.py`; minimum 32 characters |
+| `POSTGRES_PASSWORD` | Generated by the initialization script |
+| `DATABASE_URL` | Compose supplies PostgreSQL; local default is `sqlite:///./phishguard.db` |
+| `REDIS_URL` | Supplied in Compose; optional for local development |
+| `PUBLIC_ORIGIN` | `http://localhost:8080` (Compose) or `http://localhost:5173` (Vite) |
+| `COOKIE_SECURE` | `false` for local HTTP; required as `true` in production |
+| `DOCS_ENABLED` | `true` locally |
+| `RETENTION_DAYS` | `90` |
+| `MODEL_DIR` | `../ml/artifacts` relative to the backend process |
+| `REPUTATION_PATH` | Local snapshot path, configured by Compose |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Leave unset locally unless configuring a real mail provider |
+
+Optional local administrator account:
+
+```bash
+docker compose exec backend python -m app.cli create-admin --email admin@example.com --username Administrator
+```
+
+The command prompts for a password; there are no default administrator credentials. Use only operator-trusted model files: joblib artifacts are executable serialization formats, not safe arbitrary uploads.
+
+## Model and evaluation
+
+The repository includes a hostname model, evaluation reports, a model card, and scripts for dataset acquisition and candidate retraining:
 
 ```bash
 python ml/training/acquire.py
 python ml/training/retrain_url.py
 ```
 
-The acquisition script downloads the [UCI PhiUSIIL dataset](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset), created by Arvind Prasad and Shalini Chandra (2024), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It records provenance and a checksum. The trainer uses only URL strings; it does not reuse webpage-derived features or contact destinations.
+The acquisition and retraining process requires network access and suitable datasets; review their provenance before use. Candidate retraining does not automatically replace the bundled model. The older experiment and email training path remain available; email model validation requires a licensed, suitable corpus.
 
-The hostname trainer writes reviewable candidates to `.tools/url-v2/` and records source checksums and domain-disjoint evaluation. It does not replace the bundled model automatically. The historical `train.py` experiment is retained for research. Email training requires an independently licensed phishing email dataset with `text,label,group` columns and provenance:
+Read the [dataset card](docs/DATASET_CARD.md), [model card](docs/MODEL_CARD.md), [methodology](docs/ML_METHODOLOGY.md), and [research notes](docs/RESEARCH_REPORT.md) for exact dataset splits, threshold rationale, reports, and limitations. Dataset-specific metrics are intentionally not presented here as real-world guarantees.
 
-```bash
-python ml/training/train.py --kind email --data /path/emails.csv --provenance /path/provenance.json
-```
+## Tests and quality checks
 
-See [methodology](docs/ML_METHODOLOGY.md), [research report](docs/RESEARCH_REPORT.md) and [model card](docs/MODEL_CARD.md). Actual output is saved in `ml/reports/`; no synthetic fixture is presented as an accuracy benchmark. The reviewed URL v2 binary and metadata are included in Git; raw datasets and other model binaries remain excluded. Rebuild the backend container after changing an artifact. The derived URL model is CC BY 4.0 with dataset attribution in the model card.
-
-## Verification
+After installing the development dependencies:
 
 ```bash
 ruff check backend ml/training scripts
 ruff format --check backend ml/training scripts
 mypy backend/app --config-file backend/pyproject.toml
 pytest backend/tests -c backend/pyproject.toml
-pip-audit -r backend/requirements.txt
 python scripts/check_secrets.py
-cd frontend
+```
+
+From `frontend/` after installing its dependencies:
+
+```bash
 npm run lint
 npm run typecheck
 npm test
@@ -169,22 +180,19 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Browser tests require the development API at port 8000 with `PUBLIC_ORIGIN=http://localhost:5173`. Playwright starts Vite. CI additionally runs PostgreSQL integration tests and container startup checks. See [implementation status](IMPLEMENTATION_STATUS.md) for actual verification results and remaining limitations.
+Browser tests require the local API at port 8000 with `PUBLIC_ORIGIN=http://localhost:5173`; Playwright starts Vite. The repository also contains PostgreSQL integration and container checks.
 
-## Security and deployment
+**Verification:** the [December 14, 2026 GitHub Actions run](https://github.com/JumayevJ/PhishGuard-AI/actions/runs/49393845760) completed successfully for backend, frontend, secret scan and container jobs at commit `adf6253`. Commands above were reviewed against source, scripts, manifests and CI configuration; the full stack was not rerun independently during this documentation review. See [implementation status](IMPLEMENTATION_STATUS.md) for historical results and caveats.
 
-- Submitted URLs remain inert and defanged. No DNS, HTTP crawling, attachment execution or remote image loading occurs.
-- Raw email content, subjects, URL paths, credentials and query values are not retained; derived indicators and defanged domains remain in reports.
-- Refresh cookies are HttpOnly and SameSite Strict; production adds Secure. Cookie endpoints require an exact origin and double-submit CSRF token. Access tokens stay in memory.
-- Every scan/report query enforces ownership. Administrator access does not bypass private scan ownership.
-- Nginx adds CSP and request-size limits. API limits streamed bodies independently. Logs omit query strings, tokens and user content.
+## Current limitations and roadmap
 
-Read the [threat model](docs/THREAT_MODEL.md), [privacy guide](docs/PRIVACY.md) and [EC2 deployment runbook](docs/DEPLOYMENT.md). Deployment requires operator-managed HTTPS, backups and credentials. No automatic public deployment is configured.
+- Classification is indicative, not a diagnosis: evaluate on temporally separated and diverse datasets, including ordinary sites and multilingual inputs.
+- Only a fresh local reputation snapshot contributes exact matches; an unavailable, stale, or missing match is not evidence of safety.
+- Email ML, wider provider integrations and bulk asynchronous analysis require additional validation or implementation.
+- Mail delivery requires configured SMTP; production requires operator-managed HTTPS, PostgreSQL, Redis, backups and monitoring. No public deployment is claimed.
 
-## Roadmap and limits
+## Further documentation
 
-Complete provider-specific licensing and integration reviews; evaluate a licensed phishing email corpus; expand multilingual and temporal evaluation; add asynchronous bulk workloads only when justified; improve model explanations and monitoring. Heuristics can miss subtle attacks and flag legitimate messages. See the research report for sampling and generalization limits.
+[Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE.md) · [Threat model](docs/THREAT_MODEL.md) · [Privacy](docs/PRIVACY.md) · [Deployment](docs/DEPLOYMENT.md) · [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
 
-## Contributing and license
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Application code is MIT licensed; dataset licenses and third-party library licenses remain separate. Icons are from Lucide (ISC); Radix primitives and the shadcn/ui component ownership approach are MIT licensed. No third-party brand artwork is embedded.
+The existing application [license](LICENSE) is MIT. Dataset and third-party licensing is documented separately in the model and dataset cards.
